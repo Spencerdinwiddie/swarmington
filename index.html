@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swarmington — Rogers Brothers Gaming Company</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' shape-rendering='crispEdges'%3E%3Crect x='4' y='1' width='12' height='8' fill='%231c120a'/%3E%3Crect x='5' y='2' width='10' height='6' fill='%23ffd21a'/%3E%3Crect x='6' y='2' width='5' height='2' fill='%23fff48c'/%3E%3Crect x='5' y='7' width='10' height='2' fill='%23c78500'/%3E%3Crect x='3' y='9' width='14' height='2' fill='%231c120a'/%3E%3Crect x='4' y='9' width='12' height='1' fill='%23c78500'/%3E%3Crect x='13' y='6' width='4' height='4' fill='%231c120a'/%3E%3Crect x='14' y='7' width='2' height='2' fill='%23fff8c4'/%3E%3Crect x='15' y='7' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='3' y='11' width='14' height='6' fill='%231c120a'/%3E%3Crect x='4' y='11' width='3' height='5' fill='%236b3d1e'/%3E%3Crect x='7' y='11' width='9' height='5' fill='%23f7c59f'/%3E%3Crect x='7' y='15' width='9' height='1' fill='%23d99a70'/%3E%3Crect x='9' y='12' width='2' height='2' fill='%231c120a'/%3E%3Crect x='13' y='12' width='2' height='2' fill='%231c120a'/%3E%3Crect x='9' y='12' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='13' y='12' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='4' y='17' width='12' height='3' fill='%231c120a'/%3E%3Crect x='5' y='17' width='10' height='2' fill='%23855125'/%3E%3Crect x='9' y='17' width='2' height='2' fill='%23ffd426'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap');
@@ -314,6 +316,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 .lang-btn.active{background:#f25a0c;color:#fff;box-shadow:inset 1px 1px 0 #ff963f,inset -1px -1px 0 #ad3403}
 .menu-lang-tabs{margin-left:auto;margin-bottom:6px;flex-shrink:0}
 .modal-lang-row{display:flex;justify-content:center;margin:2px 0 6px}
+.dev-badge{display:inline-flex;align-items:center;padding:1px 4px;margin-left:4px;background:linear-gradient(180deg,#1e6e99,#0f3b57);border:1px solid #6cf0ff;color:#b8fbff;font:5.5px/1.2 'Press Start 2P',monospace;letter-spacing:.3px;vertical-align:middle;text-shadow:1px 1px 0 #071926;flex-shrink:0}
 
 @media(max-width:780px){
   .layout{grid-template-columns:1fr}
@@ -4468,29 +4471,29 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   })();
 
   const HAT_CATALOG = [
-    { id: 'miner',     name: "MINER'S HAT",   plName: 'KASK GÓRNIKA',      price: 0,    main: '#ffd21a', hi: '#fff48c', dark: '#c78500', style: 'helmet' },
-    { id: 'worrier',   name: 'WORRIER PLUSH', plName: 'WORRIER PLUSH',     price: 150,  main: '#4a2813', hi: '#784624', dark: '#1a1b1f', style: 'worrier', special: true },
-    { id: 'faze',      name: 'FAZE FAN',      plName: 'FAN FAZE CLAN',     price: 200,  main: '#e81c2b', hi: '#ff4d5a', dark: '#14151a', style: 'faze', special: true },
-    { id: 'xmas',      name: 'XMAS SANTA',    plName: 'ŚWIĄTECZNY MIKOŁAJ',price: 150,  main: '#c4101c', hi: '#ef2b39', dark: '#7a070f', style: 'santa' },
-    { id: 'guard',     name: 'NIGHT GUARD',   plName: 'NOCNY STRÓŻ',       price: 200,  main: '#5c355c', hi: '#784878', dark: '#3d203d', style: 'guard' },
-    { id: 'burger',    name: 'BURGER HAT',    plName: 'CZAPKA BURGER',     price: 300,  main: '#e89524', hi: '#ffcb57', dark: '#8c3d0e', style: 'burger' },
-    { id: 'frost',     name: 'FROST SANTA',   plName: 'MROŹNY MIKOŁAJ',    price: 320,  main: '#2498d6', hi: '#66ccff', dark: '#135c8a', style: 'frost_santa' },
-    { id: 'medic',     name: 'MEDIC BOX',     plName: 'APTECZKA',          price: 350,  main: '#f2edd5', hi: '#ffffff', dark: '#c7bda0', style: 'medic' },
-    { id: 'worker',    name: "WORKER'S HAT",  plName: 'KASK BUDOWLANY',    price: 250,  main: '#f2570e', hi: '#ff9645', dark: '#a62d02', style: 'helmet' },
-    { id: 'chief',     name: "CHIEF'S HAT",   plName: 'KASK SZEFA',        price: 400,  main: '#eff2f5', hi: '#ffffff', dark: '#9ea6b2', style: 'helmet' },
-    { id: 'aviator_y', name: 'GOLD AVIATOR',  plName: 'ZŁOTY LOTNIK',      price: 450,  main: '#f2c118', hi: '#ffe76b', dark: '#a37505', style: 'aviator' },
-    { id: 'aviator_b', name: 'BLUE AVIATOR',  plName: 'BŁĘKITNY LOTNIK',   price: 500,  main: '#2672ad', hi: '#5aa6e0', dark: '#15446b', style: 'aviator' },
-    { id: 'jungle',    name: 'JUNGLE HAT',    plName: 'KAPELUSZ DŻUNGLI',  price: 550,  main: '#38a63c', hi: '#6de066', dark: '#1e6922', style: 'pith' },
-    { id: 'pink_cap',  name: 'PINK TRUCKER',  plName: 'RÓŻOWA CZAPKA',     price: 600,  main: '#e81e9e', hi: '#ff69c7', dark: '#9c0d68', style: 'trucker', front: '#ffe3f5', patch: '#e81e9e' },
-    { id: 'blue_cap',  name: 'BLUE TRUCKER',  plName: 'NIEBIESKA CZAPKA',  price: 650,  main: '#3c77a3', hi: '#6ba8d6', dark: '#204969', style: 'trucker', front: '#d8eefc', patch: '#2b5d85' },
-    { id: 'safari',    name: 'SAFARI HAT',    plName: 'KAPELUSZ SAFARI',   price: 700,  main: '#f2c122', hi: '#ffe575', dark: '#a8740a', style: 'safari' },
-    { id: 'rasta',     name: 'RASTA BEANIE',  plName: 'CZAPKA RASTA',      price: 750,  main: '#f22424', hi: '#ffe429', dark: '#18c426', style: 'rasta' },
-    { id: 'baseball',  name: 'BASEBALL CAP',  plName: 'BEJSBOLÓWKA',       price: 850,  main: '#d93420', hi: '#ff6f57', dark: '#8c1a0e', style: 'trucker', front: '#fff1cc', patch: '#d93420' },
-    { id: 'viking',    name: 'VIKING HELM',   plName: 'HEŁM WIKINGA',      price: 1000, main: '#7b8491', hi: '#b8c2cf', dark: '#464d57', style: 'viking' },
-    { id: 'crown',     name: 'GOLD CROWN',    plName: 'ZŁOTA KORONA',      price: 1300, main: '#ffd426', hi: '#fff699', dark: '#b57b05', style: 'crown' },
-    { id: 'knight',    name: 'KNIGHT VISOR',  plName: 'PRZYŁBICA RYCERSKA',price: 1600, main: '#9aa4b0', hi: '#d8e0eb', dark: '#545c66', style: 'knight' },
-    { id: 'cyber',     name: 'CYBER VISOR',   plName: 'CYBERWIZJER',       price: 2000, main: '#2a3240', hi: '#4d5c73', dark: '#13171f', style: 'cyber' },
-    { id: 'wizard',    name: 'WIZARD HAT',    plName: 'KAPELUSZ MAGA',     price: 2500, main: '#5b2896', hi: '#9152d9', dark: '#34135c', style: 'wizard' }
+    { id: 'miner',     name: "MINER'S HAT",   plName: 'KASK GÓRNIKA',      price: 0,     main: '#ffd21a', hi: '#fff48c', dark: '#c78500', style: 'helmet' },
+    { id: 'worrier',   name: 'WORRIER PLUSH', plName: 'WORRIER PLUSH',     price: 15000, main: '#4a2813', hi: '#784624', dark: '#1a1b1f', style: 'worrier', special: true },
+    { id: 'faze',      name: 'FAZE FAN',      plName: 'FAN FAZE CLAN',     price: 15000, main: '#e81c2b', hi: '#ff4d5a', dark: '#14151a', style: 'faze', special: true },
+    { id: 'xmas',      name: 'XMAS SANTA',    plName: 'ŚWIĄTECZNY MIKOŁAJ',price: 188,   main: '#c4101c', hi: '#ef2b39', dark: '#7a070f', style: 'santa' },
+    { id: 'guard',     name: 'NIGHT GUARD',   plName: 'NOCNY STRÓŻ',       price: 250,   main: '#5c355c', hi: '#784878', dark: '#3d203d', style: 'guard' },
+    { id: 'burger',    name: 'BURGER HAT',    plName: 'CZAPKA BURGER',     price: 420,   main: '#e89524', hi: '#ffcb57', dark: '#8c3d0e', style: 'burger' },
+    { id: 'frost',     name: 'FROST SANTA',   plName: 'MROŹNY MIKOŁAJ',    price: 448,   main: '#2498d6', hi: '#66ccff', dark: '#135c8a', style: 'frost_santa' },
+    { id: 'medic',     name: 'MEDIC BOX',     plName: 'APTECZKA',          price: 490,   main: '#f2edd5', hi: '#ffffff', dark: '#c7bda0', style: 'medic' },
+    { id: 'worker',    name: "WORKER'S HAT",  plName: 'KASK BUDOWLANY',    price: 313,   main: '#f2570e', hi: '#ff9645', dark: '#a62d02', style: 'helmet' },
+    { id: 'chief',     name: "CHIEF'S HAT",   plName: 'KASK SZEFA',        price: 560,   main: '#eff2f5', hi: '#ffffff', dark: '#9ea6b2', style: 'helmet' },
+    { id: 'aviator_y', name: 'GOLD AVIATOR',  plName: 'ZŁOTY LOTNIK',      price: 630,   main: '#f2c118', hi: '#ffe76b', dark: '#a37505', style: 'aviator' },
+    { id: 'aviator_b', name: 'BLUE AVIATOR',  plName: 'BŁĘKITNY LOTNIK',   price: 700,   main: '#2672ad', hi: '#5aa6e0', dark: '#15446b', style: 'aviator' },
+    { id: 'jungle',    name: 'JUNGLE HAT',    plName: 'KAPELUSZ DŻUNGLI',  price: 770,   main: '#38a63c', hi: '#6de066', dark: '#1e6922', style: 'pith' },
+    { id: 'pink_cap',  name: 'PINK TRUCKER',  plName: 'RÓŻOWA CZAPKA',     price: 840,   main: '#e81e9e', hi: '#ff69c7', dark: '#9c0d68', style: 'trucker', front: '#ffe3f5', patch: '#e81e9e' },
+    { id: 'blue_cap',  name: 'BLUE TRUCKER',  plName: 'NIEBIESKA CZAPKA',  price: 910,   main: '#3c77a3', hi: '#6ba8d6', dark: '#204969', style: 'trucker', front: '#d8eefc', patch: '#2b5d85' },
+    { id: 'safari',    name: 'SAFARI HAT',    plName: 'KAPELUSZ SAFARI',   price: 1050,  main: '#f2c122', hi: '#ffe575', dark: '#a8740a', style: 'safari' },
+    { id: 'rasta',     name: 'RASTA BEANIE',  plName: 'CZAPKA RASTA',      price: 1125,  main: '#f22424', hi: '#ffe429', dark: '#18c426', style: 'rasta' },
+    { id: 'baseball',  name: 'BASEBALL CAP',  plName: 'BEJSBOLÓWKA',       price: 1275,  main: '#d93420', hi: '#ff6f57', dark: '#8c1a0e', style: 'trucker', front: '#fff1cc', patch: '#d93420' },
+    { id: 'viking',    name: 'VIKING HELM',   plName: 'HEŁM WIKINGA',      price: 1500,  main: '#7b8491', hi: '#b8c2cf', dark: '#464d57', style: 'viking' },
+    { id: 'crown',     name: 'GOLD CROWN',    plName: 'ZŁOTA KORONA',      price: 1950,  main: '#ffd426', hi: '#fff699', dark: '#b57b05', style: 'crown' },
+    { id: 'knight',    name: 'KNIGHT VISOR',  plName: 'PRZYŁBICA RYCERSKA',price: 2400,  main: '#9aa4b0', hi: '#d8e0eb', dark: '#545c66', style: 'knight' },
+    { id: 'cyber',     name: 'CYBER VISOR',   plName: 'CYBERWIZJER',       price: 3000,  main: '#2a3240', hi: '#4d5c73', dark: '#13171f', style: 'cyber' },
+    { id: 'wizard',    name: 'WIZARD HAT',    plName: 'KAPELUSZ MAGA',     price: 3750,  main: '#5b2896', hi: '#9152d9', dark: '#34135c', style: 'wizard' }
   ];
 
   const UPGRADE_CATALOG = [
@@ -7332,6 +7335,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         c.strokeText(nameLabel.toUpperCase(), x, by - 61);
         c.fillStyle = '#ffe94f';
         c.fillText(nameLabel.toUpperCase(), x, by - 61);
+        if (isDeveloperPlayer(nameLabel, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null)) {
+          c.font = 'bold 6.5px "Press Start 2P", monospace';
+          c.strokeText('DEVELOPER', x, by - 73);
+          c.fillStyle = '#78f5ff';
+          c.fillText('DEVELOPER', x, by - 73);
+        }
         c.restore();
       }
       return;
@@ -7446,6 +7455,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         c.strokeText(nameLabel.toUpperCase(), x, fy - 53);
         c.fillStyle = '#ff5462';
         c.fillText(nameLabel.toUpperCase(), x, fy - 53);
+        if (isDeveloperPlayer(nameLabel, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null)) {
+          c.font = 'bold 6.5px "Press Start 2P", monospace';
+          c.strokeText('DEVELOPER', x, fy - 65);
+          c.fillStyle = '#78f5ff';
+          c.fillText('DEVELOPER', x, fy - 65);
+        }
         c.restore();
       }
       return;
@@ -7822,7 +7837,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     }
     c.restore();
 
-    // Floating golden player name above head
+    // Floating golden player name above head (+ cyan DEVELOPER rank tag when applicable)
     if (nameLabel) {
       c.save();
       c.font = 'bold 9px "Press Start 2P", monospace';
@@ -7832,6 +7847,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       c.strokeText(nameLabel.toUpperCase(), x, y - 49);
       c.fillStyle = '#ffe94f';
       c.fillText(nameLabel.toUpperCase(), x, y - 49);
+      if (isDeveloperPlayer(nameLabel, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null)) {
+        c.font = 'bold 6.5px "Press Start 2P", monospace';
+        c.strokeText('DEVELOPER', x, y - 61);
+        c.fillStyle = '#78f5ff';
+        c.fillText('DEVELOPER', x, y - 61);
+      }
       c.restore();
     }
   }
@@ -8820,6 +8841,14 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     return Boolean(sbClient && cloudUser && cloudSession);
   }
 
+  const DEVELOPER_NICKS = new Set(['helmet', 'coldblue']);
+  function isDeveloperPlayer(name, role) {
+    return role === 'developer' || DEVELOPER_NICKS.has(String(name || '').trim().toLowerCase());
+  }
+  function devBadgeHTML(name, role) {
+    return isDeveloperPlayer(name, role) ? '<span class="dev-badge">DEVELOPER</span>' : '';
+  }
+
   function buildHallOfFame(season = 'all') {
     const myName = (safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK').toUpperCase();
     const myCups = getPlayerTrophies(season);
@@ -8835,6 +8864,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         rows.push({
           name: (cr.nickname || 'GÓRNIK').toUpperCase(),
           hat: cr.equipped_hat || 'miner',
+          role: cr.role || 'player',
           g: Number(cr.gold) || 0,
           s: Number(cr.silver) || 0,
           b: Number(cr.bronze) || 0,
@@ -8925,7 +8955,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     document.querySelector('#cupCount').textContent = dias;
     document.querySelector('#portrait').innerHTML = svgMinerHead(equippedHatId, 76);
     document.querySelector('#accountHatPreview').innerHTML = svgMinerHead(equippedHatId, 52);
-    document.querySelector('#profileName').textContent = (safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK').toUpperCase();
+    const myNick = (safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK').toUpperCase();
+    document.querySelector('#profileName').innerHTML = escapeHTML(myNick) + devBadgeHTML(myNick, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null);
 
     const cupsBar = document.querySelector('#profileCupsBtn');
     if (cupsBar) {
@@ -9019,6 +9050,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           name: (r.nickname || 'GÓRNIK').toUpperCase(),
           meters: Number(r.meters) || 0,
           hat: r.equipped_hat || 'miner',
+          role: r.role || 'player',
           timeSec: Number(r.time_sec) || 0,
           mine: Boolean(myUid && r.user_id === myUid)
         }))
@@ -9054,7 +9086,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             <span>${svgTrophy(cupCol, 16)}</span>
             <span>${i + 1}</span>
             <span>${svgMinerHead(r.hat, 22)}</span>
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(r.name)}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(r.name)}${devBadgeHTML(r.name, r.role)}</span>
             <span class="r-time">${fmtRunTime(r.timeSec)}</span>
           </div>`;
         }).join('') : `<div style="padding:16px;text-align:center;font:10px 'DM Mono',monospace;color:#d9c497">${T('emptyTourney')}</div>`}
@@ -9130,7 +9162,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           <div class="hof-row ${r.mine ? 'mine' : ''}" title="${escapeHTML(r.name)}: ${r.g}×9 + ${r.s}×3 + ${r.b}×1 = ${r.points} ${ptTag}">
             <span class="hof-rank">${i + 1}</span>
             <span>${svgMinerHead(r.hat, 22)}</span>
-            <span class="hof-name">${escapeHTML(r.name)}${r.mine ? ' ★' : ''}</span>
+            <span class="hof-name">${escapeHTML(r.name)}${r.mine ? ' ★' : ''}${devBadgeHTML(r.name, r.role)}</span>
             <span class="hof-cups">
               <span class="hof-cup g ${r.g === 0 ? 'zero' : ''}">${svgTrophy('gold', 13)}<span>${r.g}</span></span>
               <span class="hof-cup s ${r.s === 0 ? 'zero' : ''}">${svgTrophy('silver', 13)}<span>${r.s}</span></span>
@@ -9327,8 +9359,11 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     });
   }
 
+  let chestClaimInFlight = false;
   function renderTreasureTab() {
-    const claimed = Boolean(isCloudLoggedIn() && cloudProfile && cloudProfile.starter_chest_claimed);
+    const claimed = isCloudLoggedIn()
+      ? Boolean(cloudProfile && cloudProfile.starter_chest_claimed)
+      : (safeGet('cavesStarterChestClaimed', '') === '1');
     const totalCount = (typeof generator !== 'undefined' && generator && typeof generator.getAllStructures === 'function')
       ? generator.getAllStructures().length : 80;
     document.querySelector('#menuContent').innerHTML = `
@@ -9341,21 +9376,40 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const btn = document.querySelector('#claimChestBtn');
     if (btn && !claimed) {
       btn.onclick = async () => {
-        if (isCloudLoggedIn() && sbClient) {
+        if (chestClaimInFlight || btn.disabled) return;
+        if (!isCloudLoggedIn() && safeGet('cavesStarterChestClaimed', '') === '1') {
           btn.disabled = true;
-          const { data, error } = await sbClient.rpc('claim_starter_chest');
-          if (error) {
-            btn.innerHTML = `<span>${escapeHTML(error.message || T('chestClaimed'))}</span>`;
-            return;
-          }
-          if (data) applyCloudProfile(data);
+          btn.style.opacity = '.65';
+          btn.style.cursor = 'default';
+          btn.onclick = null;
           btn.innerHTML = `<span>${T('chestClaimed')}</span>`;
           return;
         }
-        const bank = (Number(safeGet('cavesBank', 0)) || 0) + 500;
-        safeSet('cavesBank', bank);
-        refreshProfileCard();
-        btn.innerHTML = `<span>${T('chestClaimed')}</span>`;
+        chestClaimInFlight = true;
+        btn.disabled = true;
+        btn.style.opacity = '.65';
+        btn.style.cursor = 'default';
+        btn.onclick = null;
+        try {
+          if (isCloudLoggedIn() && sbClient) {
+            const { data, error } = await sbClient.rpc('claim_starter_chest');
+            if (error) {
+              btn.innerHTML = `<span>${escapeHTML(error.message || T('chestClaimed'))}</span>`;
+              return;
+            }
+            if (data) applyCloudProfile(data);
+            btn.innerHTML = `<span>${T('chestClaimed')}</span>`;
+            return;
+          }
+          // Guest mode: strictly ONE-TIME claim persisted in localStorage
+          safeSet('cavesStarterChestClaimed', '1');
+          const bank = (Number(safeGet('cavesBank', 0)) || 0) + 500;
+          safeSet('cavesBank', bank);
+          refreshProfileCard();
+          btn.innerHTML = `<span>${T('chestClaimed')}</span>`;
+        } finally {
+          chestClaimInFlight = false;
+        }
       };
     }
   }
@@ -9506,6 +9560,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           user_id: r.user_id,
           nickname: (r.nickname || 'GÓRNIK').toUpperCase(),
           equipped_hat: r.equipped_hat || 'miner',
+          role: r.role || 'player',
           time_sec: Number(r.time_sec) || 0,
           meters: Number(r.meters) || 0
         }));
@@ -9533,7 +9588,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           <div class="go-row hof ${r.mine ? 'mine' : ''}">
             <span style="color:#d9c497">${i + 1}</span>
             <span>${svgMinerHead(r.hat || 'miner', 20)}</span>
-            <span class="go-name">${escapeHTML(r.name)}${r.mine ? ' ★' : ''}</span>
+            <span class="go-name">${escapeHTML(r.name)}${r.mine ? ' ★' : ''}${devBadgeHTML(r.name, r.role)}</span>
             <span style="display:inline-flex;align-items:center;gap:4px;font-size:7px">
               <span style="color:#ffe45c">${svgTrophy('gold', 11)}${r.g}</span>
               <span style="color:#e6eef7">${svgTrophy('silver', 11)}${r.s}</span>
@@ -9559,6 +9614,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       entries.push({
         name: cr.nickname,
         hat: cr.equipped_hat || 'miner',
+        role: cr.role || 'player',
         timeSec: Number(cr.time_sec) || 0,
         meters: Number(cr.meters) || 0,
         mine: isMe
@@ -9681,6 +9737,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 
   let currentActiveTab = 'rank';
   let currentChatRoom = 'ogolny';
+  let chatDrafts = { ogolny: '', turniej: '' };
   let chatUnreadCount = 0;
   let lastChatSendMs = 0;
   let chatChannel = null;
@@ -9707,10 +9764,48 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       room: row.channel || 'ogolny',
       author: (row.author_nickname || 'GÓRNIK').toUpperCase(),
       hat: row.author_hat || 'miner',
+      role: row.author_role || 'player',
       cups: Number(row.author_gold_cups) || 0,
       ts: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
       text: row.body || ''
     };
+  }
+
+  function buildChatFeedHTML(myName, roomMsgs, isGlobal) {
+    return (roomMsgs.length ? roomMsgs.map(m => {
+      const isMine = (m.author || '').toUpperCase() === myName;
+      const cupTag = (Number(m.cups) || 0) > 0 ? `<span style="display:inline-flex;align-items:center;gap:2px;font-size:7px;color:#ffe45c">${svgTrophy('gold', 11)}${Number(m.cups)}</span>` : '';
+      return `<div class="chat-msg ${isMine ? 'mine' : ''}">
+        <div>${svgMinerHead(m.hat || 'miner', 24)}</div>
+        <div>
+          <div class="chat-meta">
+            <span class="chat-author">${escapeHTML(m.author || T('defaultMiner'))}${devBadgeHTML(m.author, m.role)}</span>
+            ${cupTag}
+            <span class="chat-time">${fmtChatClock(m.ts)}</span>
+          </div>
+          <div class="chat-text">${escapeHTML(m.text)}</div>
+        </div>
+      </div>`;
+    }).join('') : `<div class="chat-msg sys">${T('chatEmpty', { room: escapeHTML(currentChatRoom.toUpperCase()) })}</div>`) +
+    ((isGlobal && !isCloudLoggedIn()) ? `<div class="chat-msg sys" style="cursor:pointer;color:#ffe47a" id="chatLoginHint">${T('chatLoginHint')}</div>` : '');
+  }
+
+  function updateChatFeedOnly() {
+    const feed = document.querySelector('#chatFeed');
+    if (!feed) return false;
+    const wasNearBottom = (feed.scrollHeight - feed.scrollTop - feed.clientHeight) <= 44;
+    const myName = (safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK').toUpperCase();
+    const allMsgs = loadChatMessages();
+    const roomMsgs = allMsgs.filter(m => (m.room || 'ogolny') === currentChatRoom);
+    const isGlobal = isOnlineSupabaseConfigured();
+    const activePlayers = new Set(allMsgs.map(m => m.author).concat([myName])).size;
+    feed.innerHTML = buildChatFeedHTML(myName, roomMsgs, isGlobal);
+    const hint = document.querySelector('#chatLoginHint');
+    if (hint) hint.onclick = () => openAccount(false);
+    const statusTxt = document.querySelector('#chatStatusText');
+    if (statusTxt) statusTxt.textContent = `${isGlobal ? (isCloudLoggedIn() ? T('chatGlobalOnline') : T('chatGlobalRead')) : T('chatLocal')} · ${activePlayers}`;
+    if (wasNearBottom) feed.scrollTop = feed.scrollHeight;
+    return true;
   }
 
   async function initCloudChat() {
@@ -9723,7 +9818,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         .limit(60);
       if (!error && Array.isArray(data)) {
         cloudChatMessages = data.reverse().map(mapDbChatRow);
-        if (currentActiveTab === 'chat') renderChatTab(false);
+        if (currentActiveTab === 'chat' && !updateChatFeedOnly()) renderChatTab(false);
       }
       if (!cloudChatChannel) {
         cloudChatChannel = sbClient
@@ -9738,7 +9833,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
                 chatUnreadCount++;
                 updateChatUnreadBadge();
               } else {
-                renderChatTab(true);
+                // Only update feed DOM so typing inside #chatInput is NEVER wiped or defocused!
+                if (!updateChatFeedOnly()) renderChatTab(false);
               }
             }
           })
@@ -9773,7 +9869,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       chatUnreadCount++;
       updateChatUnreadBadge();
     }
-    if (currentActiveTab === 'chat') renderChatTab(true);
+    if (currentActiveTab === 'chat' && !updateChatFeedOnly()) renderChatTab(false);
   }
 
   if (chatChannel) {
@@ -9783,8 +9879,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   }
   window.addEventListener('storage', (ev) => {
     if (ev.key === CHAT_STORAGE_KEY && !cloudChatMessages.length) {
-      if (currentActiveTab === 'chat') renderChatTab(true);
-      else {
+      if (currentActiveTab === 'chat') {
+        if (!updateChatFeedOnly()) renderChatTab(false);
+      } else {
         chatUnreadCount++;
         updateChatUnreadBadge();
       }
@@ -9819,7 +9916,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         if (!cloudChatMessages.some(m => m.id === mapped.id)) cloudChatMessages.push(mapped);
       }
       SFX.coin();
-      renderChatTab(true);
+      if (!updateChatFeedOnly()) renderChatTab(true);
       return;
     }
 
@@ -9831,6 +9928,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       room: currentChatRoom,
       author: myName,
       hat: equippedHatId,
+      role: (cloudProfile && cloudProfile.role) || 'player',
       cups: myCups.g,
       ts: now,
       text: clean
@@ -9843,10 +9941,19 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       try { chatChannel.postMessage({ type: 'chat_msg', payload: msg }); } catch (_) {}
     }
     SFX.coin();
-    renderChatTab(true);
+    if (!updateChatFeedOnly()) renderChatTab(true);
   }
 
   function renderChatTab(keepFocus = false) {
+    // Preserve draft & caret if chat input is currently mounted (zero typing loss!)
+    const prevInp = document.querySelector('#chatInput');
+    const wasFocused = Boolean(prevInp && document.activeElement === prevInp);
+    let selStart = null, selEnd = null;
+    if (prevInp) {
+      chatDrafts[currentChatRoom] = prevInp.value;
+      try { selStart = prevInp.selectionStart; selEnd = prevInp.selectionEnd; } catch (_) {}
+    }
+
     chatUnreadCount = 0;
     updateChatUnreadBadge();
     const myName = (safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK').toUpperCase();
@@ -9864,27 +9971,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             <button class="chat-room-btn ${currentChatRoom === 'turniej' ? 'active' : ''}" data-croom="turniej">${T('chatRoomTourney')}</button>
           </div>
           <div class="chat-status">
-            <span class="dot"></span><span>${isGlobal ? (isCloudLoggedIn() ? T('chatGlobalOnline') : T('chatGlobalRead')) : T('chatLocal')} · ${activePlayers}</span>
+            <span class="dot"></span><span id="chatStatusText">${isGlobal ? (isCloudLoggedIn() ? T('chatGlobalOnline') : T('chatGlobalRead')) : T('chatLocal')} · ${activePlayers}</span>
           </div>
         </div>
-        <div class="recessed menu-scroll chat-feed" id="chatFeed">
-          ${roomMsgs.length ? roomMsgs.map(m => {
-            const isMine = (m.author || '').toUpperCase() === myName;
-            const cupTag = (Number(m.cups) || 0) > 0 ? `<span style="display:inline-flex;align-items:center;gap:2px;font-size:7px;color:#ffe45c">${svgTrophy('gold', 11)}${Number(m.cups)}</span>` : '';
-            return `<div class="chat-msg ${isMine ? 'mine' : ''}">
-              <div>${svgMinerHead(m.hat || 'miner', 24)}</div>
-              <div>
-                <div class="chat-meta">
-                  <span class="chat-author">${escapeHTML(m.author || T('defaultMiner'))}</span>
-                  ${cupTag}
-                  <span class="chat-time">${fmtChatClock(m.ts)}</span>
-                </div>
-                <div class="chat-text">${escapeHTML(m.text)}</div>
-              </div>
-            </div>`;
-          }).join('') : `<div class="chat-msg sys">${T('chatEmpty', { room: escapeHTML(currentChatRoom.toUpperCase()) })}</div>`}
-          ${(isGlobal && !isCloudLoggedIn()) ? `<div class="chat-msg sys" style="cursor:pointer;color:#ffe47a" id="chatLoginHint">${T('chatLoginHint')}</div>` : ''}
-        </div>
+        <div class="recessed menu-scroll chat-feed" id="chatFeed">${buildChatFeedHTML(myName, roomMsgs, isGlobal)}</div>
         <div class="chat-emotes">
           ${(currentLang === 'en' ? ['GG!', '🔥', '🏆', '💎', '😎', 'GOOD LUCK!'] : ['GG!', '🔥', '🏆', '💎', '😎', 'POWODZENIA!']).map(em => `<button class="chat-emote-btn" data-emote="${escapeHTML(em)}">${escapeHTML(em)}</button>`).join('')}
         </div>
@@ -9901,6 +9991,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 
     document.querySelectorAll('[data-croom]').forEach(btn => {
       btn.onclick = () => {
+        const curInp = document.querySelector('#chatInput');
+        if (curInp) chatDrafts[currentChatRoom] = curInp.value;
         currentChatRoom = btn.dataset.croom;
         renderChatTab(true);
       };
@@ -9911,11 +10003,25 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const form = document.querySelector('#chatForm');
     const inp = document.querySelector('#chatInput');
     if (form && inp) {
+      inp.value = chatDrafts[currentChatRoom] || '';
+      inp.oninput = () => { chatDrafts[currentChatRoom] = inp.value; };
       form.onsubmit = (ev) => {
         ev.preventDefault();
-        sendPublicChatMessage(inp.value);
+        const val = inp.value;
+        if (!val.trim()) return;
+        const sent = Date.now() - lastChatSendMs >= 1200;
+        sendPublicChatMessage(val);
+        if (sent) {
+          inp.value = '';
+          chatDrafts[currentChatRoom] = '';
+        }
       };
-      if (keepFocus) inp.focus();
+      if (keepFocus || wasFocused) {
+        inp.focus();
+        try {
+          if (selStart !== null && selEnd !== null) inp.setSelectionRange(selStart, selEnd);
+        } catch (_) {}
+      }
     }
   }
 
