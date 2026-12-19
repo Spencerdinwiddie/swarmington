@@ -308,6 +308,13 @@ body.player-mode #cv{width:min(100vw,166.666vh);height:min(100vh,60vw);max-width
 .player-menu-pill{display:none;position:fixed;left:12px;bottom:12px;z-index:12;padding:7px 11px;font:9px 'Press Start 2P',monospace;background:#6d5232dd;color:#fff5c4;border:2px solid #1e140a;box-shadow:inset 2px 2px 0 #99774b,inset -2px -2px 0 #48351e;cursor:pointer}
 body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:center;gap:6px}
 .player-menu-pill:hover{filter:brightness(1.12)}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;background:#3a2a19;border:2px solid #1e140a;padding:2px;box-shadow:inset 1px 1px 0 #24170a;flex-shrink:0}
+.lang-btn{border:0;background:transparent;color:#e6d0a6;font:7px 'Press Start 2P',monospace;padding:4px 6px;cursor:pointer;line-height:1;letter-spacing:.3px;display:inline-flex;align-items:center;gap:3px}
+.lang-btn:hover{color:#fff7dc}
+.lang-btn.active{background:#f25a0c;color:#fff;box-shadow:inset 1px 1px 0 #ff963f,inset -1px -1px 0 #ad3403}
+.menu-top-logo{position:relative}
+.menu-lang-corner{position:absolute;top:0;right:4px;z-index:5}
+.modal-lang-row{display:flex;justify-content:center;margin:2px 0 6px}
 
 @media(max-width:780px){
   .layout{grid-template-columns:1fr}
@@ -330,6 +337,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   <header class="head">
     <div class="logo">SWARMINGTON <small>ROGERSBROTHER GAMING COMPANY · DEV EDYTOR</small></div>
     <div class="actions">
+      <div class="lang-switch" data-lang-switch title="Language / Język">
+        <button type="button" class="lang-btn" data-lang-btn="pl">PL</button>
+        <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+      </div>
       <button class="btn secondary" id="save">ZAPISZ POZIOM</button>
       <button class="btn secondary" id="mark">ZAZNACZ STRUKTURĘ</button>
       <button class="btn secondary" id="export">EKSPORT PACZKI</button>
@@ -346,7 +357,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       <div class="palette" id="palette"></div>
 
       <div class="title" style="margin-top:14px">
-        <span>BIBLIOTEKA <b id="libCount">71</b></span>
+        <span><span id="libLabel">BIBLIOTEKA</span> <b id="libCount">80</b></span>
         <button class="btn secondary tiny" id="routePreviewBtn" title="Wygeneruj i obejrzyj podgląd pierwszych 180 s">PODGLĄD 3 MIN</button>
       </div>
       <div class="library-list" id="libraryList"></div>
@@ -372,7 +383,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       <div class="telemetry">
         <div class="tele-box"><label>FAZA / CZAS</label><strong id="telPhase">Gotowy · 0:00</strong></div>
         <div class="tele-box"><label>BIOM / NAPIĘCIE</label><strong id="telBiome">Bursztynowe · 0%</strong></div>
-        <div class="tele-box"><label>ODKRYTE STRUKTURY</label><strong id="telDiscovered">0 / 71</strong></div>
+        <div class="tele-box"><label id="telDiscLbl">ODKRYTE STRUKTURY</label><strong id="telDiscovered">0 / 80</strong></div>
         <div class="tele-box"><label>POŁĄCZENIE (Y)</label><strong id="telConn">entry — → exit —</strong></div>
         <div class="tele-box"><label>WALIDACJA BIBLIOTEKI</label><strong id="telValid">Sprawdzanie...</strong></div>
         <div class="history-strip">
@@ -389,6 +400,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     <div class="menu-stage">
       <div class="menu-top-logo">
         <div class="rb-banner-wrap"><span class="rb-banner">RogersBrother Gaming Company</span></div>
+        <div class="lang-switch menu-lang-corner" data-lang-switch title="Language / Język">
+          <button type="button" class="lang-btn" data-lang-btn="pl">PL</button>
+          <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+        </div>
       </div>
       <div class="menu-columns">
         <div class="menu-left-wrap">
@@ -418,13 +433,13 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
               <span class="cur-item" id="curDiaWrap"><span id="curDiaIcon"></span><span id="cupCount">0</span></span>
             </div>
           </div>
-          <button class="menu-orange-btn" id="getCoins"><span id="getCoinsIcon"></span><span>GET COINS</span></button>
+          <button class="menu-orange-btn" id="getCoins"><span id="getCoinsIcon"></span><span id="getCoinsTxt">MONETY</span></button>
           <button class="menu-orange-btn menu-play-btn" id="mainPlay" aria-label="GRAJ">
             <svg width="24" height="26" viewBox="0 0 12 13" shape-rendering="crispEdges"><polygon points="1,0 11,6.5 1,13" fill="#fff" stroke="#1e140a" stroke-width="1"/></svg>
           </button>
         </aside>
       </div>
-      <div class="menu-footer"><span>ROGERSBROTHER GAMING COMPANY</span><span id="menuEditionFoot">SWARMINGTON · DEV EDITION · 71 STRUKTUR</span></div>
+      <div class="menu-footer"><span id="menuBrandFoot">ROGERSBROTHER GAMING COMPANY</span><span id="menuEditionFoot">SWARMINGTON · DEV EDITION · 80 STRUKTUR</span></div>
     </div>
   </div>
   <button class="player-menu-pill" id="playerMenuPill">⌂ MENU</button>
@@ -432,6 +447,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   <div class="account-modal" id="accountModal">
     <div class="account-card">
       <button class="auth-close-x" id="accountCloseBtn" title="Zamknij">✕</button>
+      <div class="modal-lang-row">
+        <div class="lang-switch" data-lang-switch title="Language / Język">
+          <button type="button" class="lang-btn" data-lang-btn="pl">PL</button>
+          <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+        </div>
+      </div>
       <div id="accountHatPreview" style="display:grid;place-items:center;margin-bottom:2px"></div>
       <h2 id="accountTitle">KONTO SWARMINGTON</h2>
 
@@ -516,14 +537,14 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 
   <div class="game-over" id="gameOver">
     <div class="game-card">
-      <div style="font-size:8.5px;color:#ffe694;margin-bottom:2px">KONIEC WYPRAWY</div>
-      <h2>JASKINIA WYGRAŁA!</h2>
+      <div style="font-size:8.5px;color:#ffe694;margin-bottom:2px" id="goKicker">KONIEC WYPRAWY</div>
+      <h2 id="goTitle">JASKINIA WYGRAŁA!</h2>
       <div class="go-death-pill" id="goDeathMap">☠ POLEGŁEŚ NA: —</div>
       <div id="runResult"></div>
       <div class="go-board-wrap" id="goBoardSection">
         <div class="go-board-tabs">
-          <button type="button" class="go-tab active" data-go-tab="today">📅 DZISIAJ NA MAPIE</button>
-          <button type="button" class="go-tab" data-go-tab="hof">🏆 WSZECH CZASÓW</button>
+          <button type="button" class="go-tab active" data-go-tab="today" id="goTabToday">📅 DZISIAJ NA MAPIE</button>
+          <button type="button" class="go-tab" data-go-tab="hof" id="goTabHof">🏆 WSZECH CZASÓW</button>
         </div>
         <div class="recessed menu-scroll go-board-list" id="goBoardList"></div>
         <div class="go-board-foot">
@@ -644,6 +665,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   const EPIC_COOLDOWN_SEGMENTS = 3;
   const POWERUP_COOLDOWN_SEGMENTS = 5;
   const DIFF_LABELS = { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD', epic: 'EPICKI', extreme: 'WSZETRUDNY', rare: 'LEGENDARNY' };
+  const DIFF_LABELS_I18N = {
+    pl: { easy: 'ŁATWY', medium: 'ŚREDNI', hard: 'TRUDNY', epic: 'EPICKI', extreme: 'WSZETRUDNY', rare: 'LEGENDARNY' },
+    en: { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD', epic: 'EPIC', extreme: 'EXTREME', rare: 'LEGENDARY' }
+  };
 
   // Safe storage wrapper (handles blocked localStorage on file:// or corrupted JSON from older versions)
   const memStore = Object.create(null);
@@ -673,6 +698,509 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     } catch (_) {
       return fallback;
     }
+  }
+
+  // =========================================================================
+  // BILINGUAL I18N (Polski / English) — instant live switching via localStorage
+  // =========================================================================
+  let currentLang = safeGet('swarmingtonLang', 'pl') === 'en' ? 'en' : 'pl';
+
+  const I18N = {
+    pl: {
+      defaultMiner: 'GÓRNIK',
+      editionDev: 'SWARMINGTON · EDYCJA DEV · {n} STRUKTUR',
+      editionPlayer: 'SWARMINGTON · EDYCJA GRACZA',
+      tabRankTitle: 'Turniej i Tabela Wszech Czasów',
+      tabHatsTitle: 'Sklep ze skinami (23 skiny)',
+      tabBoostTitle: 'Ulepszenia i gadżety',
+      tabTreasureTitle: 'Skarbiec i monety',
+      tabRecordsTitle: 'Osiągnięcia',
+      tabChatTitle: 'Czat publiczny graczy',
+      getCoins: 'MONETY',
+      ptsAllTime: '{pts} PKT · #{rank} WSZECH CZASÓW',
+      loginCloudPill: '🔑 ZALOGUJ SIĘ (CHMURA)',
+      localModePill: '● TRYB LOKALNY',
+      onlinePill: '☁ {prov} · ONLINE',
+      rankTourney: '⏱ TURNIEJ',
+      rankHof: 'WSZECH CZASÓW',
+      rankCups: 'ℹ MOJE PUCHARKI',
+      tourneyEndsIn: 'TURNIEJ KOŃCZY SIĘ ZA',
+      emptyTourney: 'Brak wyników w turnieju. Zagraj pierwszy bieg!',
+      emptyHof: 'Brak wpisów w Tabeli Wszech Czasów. Zdobądź 1., 2. lub 3. miejsce w Turnieju!',
+      hofTitleAll: 'TABELA WSZECH CZASÓW',
+      hofTitleSeason: 'TABELA · SEZON {s}',
+      hofAllBtn: 'WSZYSTKIE',
+      hofInfoBtn: 'ℹ MOJE PUCHARKI I ZASADY',
+      hofResetTitle: '🏆 CZYSTA TABELA WSZECH CZASÓW!',
+      hofResetDesc: 'Tabela pokazuje wyłącznie prawdziwych graczy. Zajmij 1., 2. lub 3. miejsce w Turnieju, aby zdobyć Złote (9 PKT), Srebrne (3 PKT) lub Brązowe (1 PKT) pucharki!',
+      cupsFirst: '1. MIEJSCA · {p} PKT',
+      cupsSecond: '2. MIEJSCA · {p} PKT',
+      cupsThird: '3. MIEJSCA · {p} PKT',
+      cupsTotal: 'ŁĄCZNIE: <b>{t} PUCH.</b> · <b>{p} PKT</b> (SEZON {y}: {sp}p)',
+      cupsPlace: 'POZYCJA: <b>#{i} / {n}</b>',
+      sortTitle: 'ZASADY PUNKTACJI I SORTOWANIA (WSZECH CZASÓW)',
+      sortGold: 'ZŁOTY PUCHAREK (1. MIEJSCE)',
+      sortSilver: 'SREBRNY PUCHAREK (2. MIEJSCE)',
+      sortBronze: 'BRĄZOWY PUCHAREK (3. MIEJSCE)',
+      sortPts: '= {n} PKT',
+      sortNoteFormula: '<b>Wzór:</b> PKT = (Złote × 9) + (Srebrne × 3) + (Brązowe × 1). Przy remisie decyduje większa liczba Złotych, następnie Srebrnych, potem Brązowych pucharków.',
+      sortNoteEarn: '<b>Jak zdobywać:</b> Osiągnij 1., 2. lub 3. najlepszy czas w bieżącym Turnieju.',
+      sortNextRival: '<b>Następny rywal:</b> {name} (#{idx}) — brakuje <b>{pts} PKT</b>!',
+      sortTopOne: '<b>Jesteś na 1. miejscu WSZECH CZASÓW!</b>',
+      specialTag: '★ SPECJALNY',
+      equipped: 'ZAŁOŻONO',
+      equip: 'ZAŁÓŻ',
+      owned: 'POSIADANE ✓',
+      notEnoughCoins: 'Za mało monet!',
+      treasureTitle: 'SWARMINGTON · SKARBIEC',
+      treasureDesc1: 'Zbieraj monety, diamenty i kule wzmocnień (Tarcza, Magnes, Gorączka 2×) na <b>{n}</b> strukturach (w tym <b>9 EPICKICH</b>, <b>17 LEGENDARNYCH</b> i <b>11 WSZETRUDNYCH</b>!).',
+      treasureDesc2: 'Odbierz skrzynię startową, aby odblokować skiny, Magiczne Buty i Plecak Odrzutowy:',
+      chestClaimed: 'ODEBRANO +500 ✓',
+      chestBtn: 'SKRZYNIA +500 MONET',
+      achTitle: 'OSIĄGNIĘCIA',
+      ach1: 'PIERWSZA WYPRAWA',
+      ach2: 'ODKRYWCA JASKIŃ (250 m)',
+      ach3: 'MISTRZ GŁĘBI (1000 m)',
+      ach4: 'PUCHAR NA PODIUM (1+ PUCH.)',
+      ach5: 'ZŁOTY MISTRZ (1. MIEJSCE)',
+      ach6: 'MISTRZ GADŻETÓW (3+)',
+      ach7: 'KOLEKCJONER SKINÓW (4+)',
+      achFoot: 'REKORD: {best} m · MONETY: {bank} · PUNKTY: {pts} PKT',
+      chatTitle: 'CZAT PUBLICZNY',
+      chatRoomGeneral: '#OGÓLNY',
+      chatRoomTourney: '#TURNIEJ',
+      chatGlobalOnline: 'CHMURA LIVE',
+      chatGlobalRead: 'CZAT (ODCZYT)',
+      chatLocal: 'LOKALNY',
+      chatEmpty: 'Brak wiadomości w pokoju #{room}. Napisz pierwszą!',
+      chatLoginHint: '🔑 Zaloguj się (Email, Google, Apple lub Outlook), aby pisać na globalnym czacie! Kliknij tutaj.',
+      chatPlaceholderCloud: 'Napisz globalnie jako {name}...',
+      chatPlaceholderLocal: 'Napisz jako {name} (lokalnie)...',
+      chatSend: 'WYŚLIJ',
+      chatSeed: 'Witajcie na globalnym czacie Swarmington! Zaloguj się przez Email, Google, Apple lub Outlook, aby pisać na żywo.',
+      goKicker: 'KONIEC WYPRAWY',
+      goTitle: 'JASKINIA WYGRAŁA!',
+      goDeathOn: '☠ POLEGŁEŚ NA:',
+      goDeathDefault: '☠ POLEGŁEŚ W JASKINI',
+      goTabToday: '📅 DZISIAJ NA MAPIE',
+      goTabHof: '🏆 WSZECH CZASÓW',
+      goStatTime: 'CZAS',
+      goStatDist: 'DYSTANS',
+      goStatCoins: 'MONETY',
+      goStatPlace: 'POZYCJA',
+      goDiscovered: 'Odkryte struktury:',
+      goCupGold: '🥇 1. MIEJSCE! ZŁOTY PUCHAREK (+9 PKT)',
+      goCupSilver: '🥈 2. MIEJSCE! SREBRNY PUCHAREK (+3 PKT)',
+      goCupBronze: '🥉 3. MIEJSCE! BRĄZOWY PUCHAREK (+1 PKT)',
+      goRetry: '↻ PONÓW',
+      goMenu: '⌂ MENU',
+      goEditor: '✎ EDYTOR POZIOMÓW',
+      goEmptyToday: 'Brak wyników dzisiaj. Bądź pierwszy!',
+      goEmptyHof: 'Brak wpisów w Tabeli Wszech Czasów.',
+      goSrcCloudHof: '☁ SUPABASE · WSZECH CZASÓW',
+      goSrcLocalHof: '💾 LOKALNIE · WSZECH CZASÓW',
+      goSrcCloudToday: '☁ SUPABASE LIVE · {d}',
+      goSrcLocalToday: '💾 LOKALNIE · {d}',
+      goSubToday: 'Top {n} wyników dzisiaj',
+      goSaving: '☁ Zapisywanie wyniku w Supabase...',
+      goSaved: '☁ Wynik zapisany w globalnym rankingu ✓',
+      accTitleGuest: 'KONTO SWARMINGTON',
+      accTitleCloud: 'TWOJE KONTO W CHMURZE',
+      accTabLogin: 'ZALOGUJ SIĘ',
+      accTabSignup: 'REJESTRACJA',
+      accNickLbl: 'NICK W GRZE (2–16 ZNAKÓW)',
+      accPassLbl: 'HASŁO (MIN. 6 ZNAKÓW)',
+      accSubmitLogin: 'ZALOGUJ SIĘ (CHMURA)',
+      accSubmitSignup: 'UTWÓRZ KONTO (CHMURA)',
+      accHintNote: 'Natychmiastowe konto w chmurze Supabase (bez czekania na maila)',
+      accResetPass: 'Reset hasła',
+      accDivider: 'LUB ZALOGUJ PRZEZ',
+      accGuestTitle: 'LUB TRYB GOŚCIA (LOKALNIE):',
+      accGuestBtn: 'GRAJ GOŚĆ',
+      accConnected: '☁ POŁĄCZONO Z SUPABASE CLOUD',
+      accMethodLbl: 'Metoda:',
+      accSyncNote: 'Twoje skiny, monety, pucharki i czat są bezpiecznie synchronizowane.',
+      accChangeNickLbl: 'ZMIANA NICKU (UNIKALNY)',
+      accSaveBtn: 'ZAPISZ',
+      accSyncBtn: '↻ SYNCHRONIZUJ',
+      accLogoutBtn: 'WYLOGUJ SIĘ',
+      accCloseBtn: 'ZAMKNIJ',
+      edSave: 'ZAPISZ POZIOM',
+      edMark: 'ZAZNACZ STRUKTURĘ',
+      edExport: 'EKSPORT PACZKI',
+      edImport: 'IMPORT PACZKI',
+      edClear: 'WYCZYŚĆ',
+      edMenu: 'MENU',
+      edPlay: '▶ GRAJ',
+      edStop: '■ EDYTOR',
+      edTestLevel: '▶ TESTUJ POZIOM',
+      edPaletteTitle: 'EDYTOR · PŁYTKI',
+      edLibLabel: 'BIBLIOTEKA',
+      edRouteBtn: 'PODGLĄD 3 MIN',
+      edStructEmpty: 'Kliknij dowolną strukturę z biblioteki, aby ją edytować bezpośrednio na planszy.',
+      edHelp: '<b>Sterowanie:</b> ←/→ lub A/D ruch, Spacja/↑/W/Klik skok.<br><b>G:</b> siatka debugowania generatora.<br><b>ESC:</b> powrót do edytora.<br>Poziom zapisuje się lokalnie w przeglądarce.',
+      edMode: 'EDYTOR · 20 × 12',
+      edHint: 'WYBIERZ ELEMENT I KLIKNIJ PLANSZĘ',
+      edTelPhase: 'FAZA / CZAS',
+      edTelBiome: 'BIOM / NAPIĘCIE',
+      edTelDisc: 'ODKRYTE STRUKTURY',
+      edTelConn: 'POŁĄCZENIE (Y)',
+      edTelValid: 'WALIDACJA BIBLIOTEKI',
+      edHistLbl: 'ANTY-POWTÓRZENIA (OSTATNIE 7):',
+      edHistNone: 'brak',
+      edReady: 'Gotowy',
+      edEntry: 'Wejście',
+      edExit: 'Wyjście',
+      edSlots: 'Sloty',
+      edValidation: 'Walidacja',
+      edTestMap: '▶ TESTUJ TĘ MAPĘ',
+      edResetDef: '↺ DOMYŚLNA',
+      edBackBoard: '✕ PLANSZA',
+      edErrCount: '{ok}/{total} ({e} błędów)',
+      edFootInfo: 'PŁYTKI: 40 × 40 · ZIEMIA · MOSTY · ROZPADAJĄCE · RUCHOME · SUFIT · LAWA · KOLCE · SZKIELETY',
+      rtTitle: 'Podgląd trasy (180 s)',
+      rtPlay: '▶ ZAGRAJ TĘ TRASĘ',
+      rtStress: '✓ TEST 20×180s',
+      rtReroll: '↻ LOSUJ NOWĄ TRASĘ',
+      rtClose: '✕ ZAMKNIJ',
+      rtConnTag: 'ŁĄCZ',
+      rtSeed: 'Seed',
+      rtTime: 'Czas',
+      rtStructs: 'Struktur',
+      rtConns: 'łączników',
+      rtCoverage: 'Pokrycie',
+      rtBiomes: 'Biomy',
+      rtMods: 'Modyfikatory',
+      rtSeams: 'Rozjazdy Y',
+      rtRepeats: 'Powtórki (okno 7)',
+      rtHardViol: 'Błędy hard',
+      connectorName: 'Łącznik'
+    },
+    en: {
+      defaultMiner: 'MINER',
+      editionDev: 'SWARMINGTON · DEV EDITION · {n} STRUCTURES',
+      editionPlayer: 'SWARMINGTON · PLAYER EDITION',
+      tabRankTitle: 'Tournament & Hall of Fame',
+      tabHatsTitle: 'Skin Shop (23 skins)',
+      tabBoostTitle: 'Upgrades & Gadgets',
+      tabTreasureTitle: 'Treasure & Coins',
+      tabRecordsTitle: 'Achievements',
+      tabChatTitle: 'Public Player Chat',
+      getCoins: 'GET COINS',
+      ptsAllTime: '{pts} PTS · #{rank} ALL-TIME',
+      loginCloudPill: '🔑 SIGN IN (CLOUD)',
+      localModePill: '● LOCAL MODE',
+      onlinePill: '☁ {prov} · ONLINE',
+      rankTourney: '⏱ TOURNAMENT',
+      rankHof: 'HALL OF FAME',
+      rankCups: 'ℹ MY TROPHIES',
+      tourneyEndsIn: 'TOURNAMENT ENDS IN',
+      emptyTourney: 'No tournament runs yet. Play the first run!',
+      emptyHof: 'No Hall of Fame entries yet. Finish 1st, 2nd or 3rd in the Tournament!',
+      hofTitleAll: 'HALL OF FAME · ALL-TIME',
+      hofTitleSeason: 'HALL OF FAME · SEASON {s}',
+      hofAllBtn: 'ALL',
+      hofInfoBtn: 'ℹ MY TROPHIES & RULES',
+      hofResetTitle: '🏆 CLEAN HALL OF FAME!',
+      hofResetDesc: 'Only real players are shown here. Place 1st, 2nd, or 3rd in the Tournament to win Gold (9 PTS), Silver (3 PTS), or Bronze (1 PT) trophies!',
+      cupsFirst: '1ST PLACE · {p} PTS',
+      cupsSecond: '2ND PLACE · {p} PTS',
+      cupsThird: '3RD PLACE · {p} PTS',
+      cupsTotal: 'TOTAL: <b>{t} CUPS</b> · <b>{p} PTS</b> (SEASON {y}: {sp}p)',
+      cupsPlace: 'RANK: <b>#{i} / {n}</b>',
+      sortTitle: 'TROPHY SCORING & SORTING (HALL OF FAME)',
+      sortGold: 'GOLD TROPHY (1ST PLACE)',
+      sortSilver: 'SILVER TROPHY (2ND PLACE)',
+      sortBronze: 'BRONZE TROPHY (3RD PLACE)',
+      sortPts: '= {n} PTS',
+      sortNoteFormula: '<b>Formula:</b> PTS = (Gold × 9) + (Silver × 3) + (Bronze × 1). Ties are broken by Gold, then Silver, then Bronze count.',
+      sortNoteEarn: '<b>How to earn:</b> Finish 1st, 2nd, or 3rd in the current Tournament season.',
+      sortNextRival: '<b>Next rival:</b> {name} (#{idx}) — <b>{pts} PTS</b> behind!',
+      sortTopOne: '<b>You are #1 ALL-TIME!</b>',
+      specialTag: '★ SPECIAL',
+      equipped: 'EQUIPPED',
+      equip: 'EQUIP',
+      owned: 'OWNED ✓',
+      notEnoughCoins: 'Not enough coins!',
+      treasureTitle: 'SWARMINGTON · TREASURE',
+      treasureDesc1: 'Collect coins, diamonds, and powerup orbs (Shield, Magnet, 2× Fever) across <b>{n}</b> structures (including <b>9 EPIC</b>, <b>17 LEGENDARY</b> & <b>11 EXTREME</b>!).',
+      treasureDesc2: 'Claim your starter chest to unlock skins, Magic Boots, and the Jetpack Belt:',
+      chestClaimed: 'CLAIMED +500 ✓',
+      chestBtn: '+500 COINS CHEST',
+      achTitle: 'ACHIEVEMENTS',
+      ach1: 'FIRST EXPEDITION',
+      ach2: 'CAVE EXPLORER (250 m)',
+      ach3: 'DEEP MASTER (1000 m)',
+      ach4: 'PODIUM TROPHY (1+ CUP)',
+      ach5: 'GOLD CHAMPION (1ST PLACE)',
+      ach6: 'GADGET MASTER (3+)',
+      ach7: 'SKIN COLLECTOR (4+)',
+      achFoot: 'BEST: {best} m · COINS: {bank} · HOF: {pts} PTS',
+      chatTitle: 'PUBLIC CHAT',
+      chatRoomGeneral: '#GENERAL',
+      chatRoomTourney: '#TOURNEY',
+      chatGlobalOnline: 'CLOUD LIVE',
+      chatGlobalRead: 'CHAT (READ)',
+      chatLocal: 'LOCAL',
+      chatEmpty: 'No messages in #{room} yet. Say hello!',
+      chatLoginHint: '🔑 Sign in (Email, Google, Apple or Outlook) to send live global chat messages! Click here.',
+      chatPlaceholderCloud: 'Message globally as {name}...',
+      chatPlaceholderLocal: 'Message as {name} (local)...',
+      chatSend: 'SEND',
+      chatSeed: 'Welcome to Swarmington global chat! Sign in with Email, Google, Apple, or Outlook to chat live.',
+      goKicker: 'EXPEDITION OVER',
+      goTitle: 'THE CAVE WINS!',
+      goDeathOn: '☠ FELL ON:',
+      goDeathDefault: '☠ FELL IN THE CAVES',
+      goTabToday: '📅 TODAY\'S BOARD',
+      goTabHof: '🏆 ALL-TIME',
+      goStatTime: 'TIME',
+      goStatDist: 'DISTANCE',
+      goStatCoins: 'COINS',
+      goStatPlace: 'RANK',
+      goDiscovered: 'Structures discovered:',
+      goCupGold: '🥇 1ST PLACE! GOLD TROPHY (+9 PTS)',
+      goCupSilver: '🥈 2ND PLACE! SILVER TROPHY (+3 PTS)',
+      goCupBronze: '🥉 3RD PLACE! BRONZE TROPHY (+1 PT)',
+      goRetry: '↻ RETRY',
+      goMenu: '⌂ MENU',
+      goEditor: '✎ LEVEL EDITOR',
+      goEmptyToday: 'No runs today yet. Be the first!',
+      goEmptyHof: 'No Hall of Fame entries yet.',
+      goSrcCloudHof: '☁ SUPABASE · ALL-TIME',
+      goSrcLocalHof: '💾 LOCAL · ALL-TIME',
+      goSrcCloudToday: '☁ SUPABASE LIVE · {d}',
+      goSrcLocalToday: '💾 LOCAL · {d}',
+      goSubToday: 'Top {n} runs today',
+      goSaving: '☁ Saving run to Supabase...',
+      goSaved: '☁ Saved to global leaderboard ✓',
+      accTitleGuest: 'SWARMINGTON ACCOUNT',
+      accTitleCloud: 'YOUR CLOUD ACCOUNT',
+      accTabLogin: 'SIGN IN',
+      accTabSignup: 'SIGN UP',
+      accNickLbl: 'PLAYER NICKNAME (2–16 CHARS)',
+      accPassLbl: 'PASSWORD (MIN. 6 CHARS)',
+      accSubmitLogin: 'SIGN IN (CLOUD)',
+      accSubmitSignup: 'CREATE ACCOUNT (CLOUD)',
+      accHintNote: 'Instant Supabase cloud account (no email link wait)',
+      accResetPass: 'Reset password',
+      accDivider: 'OR CONTINUE WITH',
+      accGuestTitle: 'OR GUEST MODE (LOCAL):',
+      accGuestBtn: 'PLAY GUEST',
+      accConnected: '☁ CONNECTED TO SUPABASE CLOUD',
+      accMethodLbl: 'Provider:',
+      accSyncNote: 'Your skins, coins, trophies, and chat are safely synced.',
+      accChangeNickLbl: 'CHANGE NICKNAME (UNIQUE)',
+      accSaveBtn: 'SAVE',
+      accSyncBtn: '↻ SYNC',
+      accLogoutBtn: 'SIGN OUT',
+      accCloseBtn: 'CLOSE',
+      edSave: 'SAVE LEVEL',
+      edMark: 'MARK STRUCTURE',
+      edExport: 'EXPORT PACK',
+      edImport: 'IMPORT PACK',
+      edClear: 'CLEAR',
+      edMenu: 'MENU',
+      edPlay: '▶ PLAY',
+      edStop: '■ EDITOR',
+      edTestLevel: '▶ TEST LEVEL',
+      edPaletteTitle: 'EDITOR · TILES',
+      edLibLabel: 'LIBRARY',
+      edRouteBtn: '3-MIN PREVIEW',
+      edStructEmpty: 'Click any structure from the library to edit it directly on the canvas.',
+      edHelp: '<b>Controls:</b> ←/→ or A/D move, Space/↑/W/Click jump.<br><b>G:</b> generator debug overlay.<br><b>ESC:</b> return to editor.<br>Level saves locally in your browser.',
+      edMode: 'EDITOR · 20 × 12',
+      edHint: 'SELECT A TILE AND CLICK THE BOARD',
+      edTelPhase: 'PHASE / TIME',
+      edTelBiome: 'BIOME / TENSION',
+      edTelDisc: 'DISCOVERED',
+      edTelConn: 'CONNECTION (Y)',
+      edTelValid: 'LIBRARY CHECK',
+      edHistLbl: 'ANTI-REPEAT (LAST 7):',
+      edHistNone: 'none',
+      edReady: 'Ready',
+      edEntry: 'Entry',
+      edExit: 'Exit',
+      edSlots: 'Slots',
+      edValidation: 'Validation',
+      edTestMap: '▶ TEST THIS MAP',
+      edResetDef: '↺ DEFAULT',
+      edBackBoard: '✕ BOARD',
+      edErrCount: '{ok}/{total} ({e} errors)',
+      edFootInfo: 'TILES: 40 × 40 · GROUND · BRIDGES · CRUMBLE · MOVERS · CEILING · LAVA · SPIKES · SKELETONS',
+      rtTitle: 'Route Preview (180 s)',
+      rtPlay: '▶ PLAY THIS ROUTE',
+      rtStress: '✓ TEST 20×180s',
+      rtReroll: '↻ REROLL ROUTE',
+      rtClose: '✕ CLOSE',
+      rtConnTag: 'LINK',
+      rtSeed: 'Seed',
+      rtTime: 'Time',
+      rtStructs: 'Structures',
+      rtConns: 'links',
+      rtCoverage: 'Coverage',
+      rtBiomes: 'Biomes',
+      rtMods: 'Modifiers',
+      rtSeams: 'Y mismatches',
+      rtRepeats: 'Repeats (win 7)',
+      rtHardViol: 'Hard errors',
+      connectorName: 'Link'
+    }
+  };
+
+  function T(key, vars = null) {
+    const dict = I18N[currentLang] || I18N.pl;
+    let s = (Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : I18N.pl[key]) || key;
+    if (vars) {
+      for (const k of Object.keys(vars)) {
+        s = s.replaceAll('{' + k + '}', String(vars[k]));
+      }
+    }
+    return s;
+  }
+
+  function diffLabel(diff) {
+    const k = String(diff || '').toLowerCase();
+    return (DIFF_LABELS_I18N[currentLang] && DIFF_LABELS_I18N[currentLang][k]) || DIFF_LABELS[k] || String(diff || '').toUpperCase();
+  }
+
+  function getHatName(h) {
+    if (!h) return '';
+    return currentLang === 'pl' ? (h.plName || h.name) : h.name;
+  }
+
+  function getUpgradeName(u) {
+    if (!u) return '';
+    return currentLang === 'pl' ? (u.plName || u.name) : u.name;
+  }
+
+  function getUpgradeDesc(u) {
+    if (!u) return '';
+    return currentLang === 'pl' ? (u.plDesc || u.desc) : u.desc;
+  }
+
+  function getStructTitle(s) {
+    if (!s) return '';
+    if (s.isConnector) return currentLang === 'pl' ? (s.plName || T('connectorName')) : (s.name || T('connectorName'));
+    return currentLang === 'pl' ? (s.plName || s.name) : (s.name || s.plName);
+  }
+
+  function getStructDesc(s) {
+    if (!s) return '';
+    return currentLang === 'en' ? (s.enDesc || s.desc || '') : (s.desc || s.enDesc || '');
+  }
+
+  const BIOME_EN = {
+    amber: { name: 'Amber Mines', short: 'Amber' },
+    catacombs: { name: 'Bone Catacombs', short: 'Catacombs' },
+    magma: { name: 'Magma Depths', short: 'Magma' },
+    crystal: { name: 'Crystal Abyss', short: 'Crystal' }
+  };
+  function getBiomeShort(b) {
+    if (!b) return '';
+    return currentLang === 'en' ? ((BIOME_EN[b.id] && BIOME_EN[b.id].short) || b.short) : b.short;
+  }
+  function getPhaseLabel(phase) {
+    if (!phase) return T('edReady');
+    if (currentLang === 'en') {
+      return phase.index === 5 ? 'Deep Caves' : `Phase ${phase.index}`;
+    }
+    return phase.name.split('·')[0].trim();
+  }
+  const TOOL_EN = {
+    ground: 'Ground', stone: 'Stone', bridge: 'Bridge', crumble: 'Crumble',
+    moving: 'Move V', movingH: 'Move H', ceiling: 'Ceiling', wall: 'Wall',
+    lava: 'Lava', spike: 'Spikes', ceilSpike: 'Ceil Sp.', coin: 'Coin',
+    bonus: 'Bonus +3', enemy: 'Skeleton', torch: 'Torch', erase: 'Eraser'
+  };
+  function getToolLabel(id, plName) {
+    return currentLang === 'en' ? (TOOL_EN[id] || plName) : plName;
+  }
+
+  function applyLanguageUI() {
+    document.documentElement.lang = currentLang;
+    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.langBtn === currentLang);
+    });
+    const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+    const setHtml = (sel, html) => { const el = document.querySelector(sel); if (el) el.innerHTML = html; };
+
+    const totalCount = (typeof generator !== 'undefined' && generator && typeof generator.getAllStructures === 'function')
+      ? generator.getAllStructures().length : 80;
+    setTxt('#menuEditionFoot', DEV_MODE ? T('editionDev', { n: totalCount }) : T('editionPlayer'));
+    setTxt('#getCoinsTxt', T('getCoins'));
+    setTxt('#goKicker', T('goKicker'));
+    setTxt('#goTitle', T('goTitle'));
+    setTxt('#goTabToday', T('goTabToday'));
+    setTxt('#goTabHof', T('goTabHof'));
+    setTxt('#retryRun', T('goRetry'));
+    setTxt('#resultMenu', T('goMenu'));
+    setTxt('#editAfterRun', T('goEditor'));
+
+    // Tab titles
+    const tabMap = { rank: 'tabRankTitle', hats: 'tabHatsTitle', boost: 'tabBoostTitle', treasure: 'tabTreasureTitle', records: 'tabRecordsTitle', chat: 'tabChatTitle' };
+    document.querySelectorAll('.menu-tab[data-tab]').forEach(b => {
+      if (tabMap[b.dataset.tab]) b.title = T(tabMap[b.dataset.tab]);
+    });
+
+    // Auth modal static labels
+    setTxt('#authTabLogin', T('accTabLogin'));
+    setTxt('#authTabSignup', T('accTabSignup'));
+    const nickLbl = document.querySelector('label[for="authNickInput"]'); if (nickLbl) nickLbl.textContent = T('accNickLbl');
+    const passLbl = document.querySelector('label[for="authPassInput"]'); if (passLbl) passLbl.textContent = T('accPassLbl');
+    const cloudNickLbl = document.querySelector('label[for="cloudNickInput"]'); if (cloudNickLbl) cloudNickLbl.textContent = T('accChangeNickLbl');
+    setTxt('#authSubmitBtn', (typeof currentAuthMode !== 'undefined' && currentAuthMode === 'signup') ? T('accSubmitSignup') : T('accSubmitLogin'));
+    setTxt('#authHintNote', T('accHintNote'));
+    setTxt('#authResetBtn', T('accResetPass'));
+    setTxt('.auth-divider', T('accDivider'));
+    setTxt('#saveAccount', T('accGuestBtn'));
+    setTxt('#saveCloudNickBtn', T('accSaveBtn'));
+    setTxt('#syncCloudBtn', T('accSyncBtn'));
+    setTxt('#logoutBtn', T('accLogoutBtn'));
+    setTxt('#closeLoggedInBtn', T('accCloseBtn'));
+    const guestTitle = document.querySelector('.auth-guest-box > div'); if (guestTitle) guestTitle.textContent = T('accGuestTitle');
+    const profBoxTitle = document.querySelector('#authLoggedInView .auth-profile-box > div'); if (profBoxTitle) profBoxTitle.textContent = T('accConnected');
+
+    // DEV Editor labels
+    setTxt('#save', T('edSave'));
+    setTxt('#mark', T('edMark'));
+    setTxt('#export', T('edExport'));
+    const impLbl = document.querySelector('label.btn.secondary');
+    if (impLbl && impLbl.childNodes.length) impLbl.childNodes[0].textContent = T('edImport');
+    setTxt('#clear', T('edClear'));
+    setTxt('#menuHome', T('edMenu'));
+    if (typeof play !== 'undefined' && !play) setTxt('#play', T('edPlay'));
+    setTxt('#libLabel', T('edLibLabel'));
+    setTxt('#routePreviewBtn', T('edRouteBtn'));
+    setTxt('#telDiscLbl', T('edTelDisc'));
+    setTxt('.history-strip .hlbl', T('edHistLbl'));
+    setHtml('.help', T('edHelp'));
+    const footSpan = document.querySelector('.foot > span'); if (footSpan) footSpan.textContent = T('edFootInfo');
+    setTxt('.route-head h2', T('rtTitle'));
+    setTxt('#routePlaySeed', T('rtPlay'));
+    setTxt('#routeStressBtn', T('rtStress'));
+    setTxt('#routeReroll', T('rtReroll'));
+    setTxt('#routeClose', T('rtClose'));
+    document.querySelectorAll('.tool[data-tool]').forEach(btn => {
+      const id = btn.dataset.tool;
+      const item = (typeof EDITOR_ITEMS !== 'undefined') ? EDITOR_ITEMS.find(q => q[0] === id) : null;
+      const sp = btn.querySelector('span:last-child');
+      if (sp && item) sp.textContent = getToolLabel(id, item[2]);
+    });
+
+    // Dynamic refreshes (safe guards against boot TDZ)
+    if (typeof updateAuthStatusUI === 'function') updateAuthStatusUI();
+    if (typeof refreshProfileCard === 'function') refreshProfileCard();
+    if (typeof showTab === 'function' && typeof currentActiveTab !== 'undefined') showTab(currentActiveTab);
+    if (typeof renderLibrarySidebar === 'function' && typeof generator !== 'undefined') renderLibrarySidebar();
+    if (typeof updateTelemetryUI === 'function' && typeof generator !== 'undefined') updateTelemetryUI();
+    if (typeof gameOver !== 'undefined' && gameOver && typeof renderGameOverBoard === 'function') renderGameOverBoard(gameOverBoardTab, lastRunSummaryForGo);
+  }
+
+  function setLanguage(lang) {
+    currentLang = lang === 'en' ? 'en' : 'pl';
+    safeSet('swarmingtonLang', currentLang);
+    applyLanguageUI();
   }
 
   window.addEventListener('error', ev => {
@@ -895,6 +1423,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       name: def.name,
       plName: def.plName || def.name,
       desc: def.desc || '',
+      enDesc: def.enDesc || def.desc || '',
       difficulty: def.difficulty,
       category: def.category,
       tags: def.tags || [],
@@ -2711,6 +3240,222 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         '############################',
         '############################'
       ]
+    },
+    // 72. Inverted Spire (28x12, 10 -> 8) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Inverted Spire',
+      plName: 'Odwrócona Iglica',
+      desc: 'EPICKI: Ogromna wisząca iglica rozdziela grotę na górny szlak mostów B/H oraz głęboką fosę lawy pod sklepieniem.',
+      enDesc: 'EPIC: A massive hanging spire splits the cavern into a high bridge/mover skyway and a deep lava trench below.',
+      difficulty: 'epic', category: 'spire', tags: ['epic', 'split', 'spire', 'lava'], weight: 3.1,
+      entry: { y: 10, height: 4, kind: 'floor' }, exit: { y: 8, height: 4, kind: 'ledge' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CCCCCCCCCCCCCCCCCCCCCCCCCCCC',
+        'CCCCCCC.....CCC*C......CCCCC',
+        'CCCCCC......CCCCC.......CCCC',
+        'CCCCC...o...CCCCC...o....CCC',
+        'CCCC...BBB..CCWCC..BBB....CC',
+        '....o..###...CCC...###..o...',
+        '...BB..#v#...o.o...#v#..BB..',
+        '....o...^..o..*..o..^..To...',
+        '..T..E..B..H.BBB.H..B.BB.###',
+        '...###.###.o..o..o..##...###',
+        '#####LL###LLLLLLLL###LL#####',
+        '############################'
+      ]
+    },
+    // 73. Twin Pendulum Gorge (28x12, 8 -> 8) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Twin Pendulum Gorge',
+      plName: 'Wąwóz Dwóch Wahadeł',
+      desc: 'EPICKI: Dwa głębokie szyby nad basenami magmy z wahadłami H, kruchymi półkami X oraz górnymi niszami skarbów.',
+      enDesc: 'EPIC: Twin deep canyon shafts over magma pools crossed by moving ferries, crumbling ledges, and high treasure alcoves.',
+      difficulty: 'epic', category: 'gorge', tags: ['epic', 'movers', 'gorge', 'vertical'], weight: 3.0,
+      entry: { y: 8, height: 4, kind: 'ledge' }, exit: { y: 8, height: 4, kind: 'ledge' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CCC.........CCCC.........CCC',
+        'CC....*.....CCvC.....*....CC',
+        'C....ooo....CCCC....ooo....C',
+        '.....===...o.==.o...===.....',
+        '....o...H...*..*...H...o....',
+        '...BB...o..==..==..o...BB...',
+        '........X..#....#..X........',
+        '..T..E..#..#..^.#..#..E..T..',
+        '####.BX.#..#.##.#..#.XB.####',
+        '####.##.o..#.##.#..o.##.####',
+        '####LLLL####.##.####LLLL####',
+        '############################'
+      ]
+    },
+    // 74. Basalt Lockbox (28x12, 10 -> 10) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Basalt Lockbox',
+      plName: 'Bazaltowy Skarbiec',
+      desc: 'EPICKI: Warowna komora bazaltowa z windami M, pułapkami sufitowymi v i ukrytym skarbcem pełnym diamentów.',
+      enDesc: 'EPIC: A fortified basalt vault featuring vertical M lifts, ceiling spike traps, and an upper diamond lockbox.',
+      difficulty: 'epic', category: 'vault', tags: ['epic', 'vault', 'vertical', 'puzzle'], weight: 3.0,
+      entry: { y: 10, height: 4, kind: 'tunnel' }, exit: { y: 10, height: 4, kind: 'floor' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CC....CCCCCCCCCCCCCCCC....CC',
+        'C.....CCC.*..oo..*.CCC.....C',
+        '......C...===BB===...C......',
+        '....o.....#v.**..v#....o....',
+        '...M..=...#..oo..#...=...M..',
+        '...=...o..BBBBBBBB..o....=..',
+        '.........o..o..o..o.........',
+        '......E...==.##.==...E......',
+        '..T..###..o..^^..o..###..T..',
+        '....^.##..XX.##.XX..##.^....',
+        '#####.###.#..##..#.###.#####',
+        '############################'
+      ]
+    },
+    // 75. Shattered Hourglass (28x12, 9 -> 9) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Shattered Hourglass',
+      plName: 'Rozbita Klepsydra',
+      desc: 'LEGENDARNY: Zwężająca się skalna klepsydra z dwoma trasami omijającymi centralny przesmyk pełen pułapek.',
+      enDesc: 'LEGENDARY: Hourglass rock walls pinch sharply at the center with twin upper and lower bypass routes packed with hazards.',
+      difficulty: 'rare', category: 'hourglass', tags: ['rare', 'split', 'tight', 'acrobatic'], weight: 2.9,
+      entry: { y: 9, height: 4, kind: 'floor' }, exit: { y: 9, height: 4, kind: 'floor' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CC........................CC',
+        'CCCC....*...o..o...*....CCCC',
+        'CCCCCC.===..BBBB..===.CCCCCC',
+        'CCCCCCCCv...#..#...vCCCCCCCC',
+        'CCCCC..o.M..=..=..M.o..CCCCC',
+        'CCC...XX.#..o..o..#.XX...CCC',
+        '.....===....XXXX....===.....',
+        '..T...v......^^......v...T..',
+        '....o....E..====..E....o....',
+        '#####..B##..#LL#..##B..#####',
+        '#####LL###..####..###LL#####',
+        '############################'
+      ]
+    },
+    // 76. Cathedral of Chains (28x12, 10 -> 6) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Cathedral of Chains',
+      plName: 'Katedra Łańcuchów',
+      desc: 'LEGENDARNY: Monumentalna nawa wspinająca się z y=10 na y=6 po kolumnadzie W, wiszących mostach i promach H.',
+      enDesc: 'LEGENDARY: A soaring asymmetric nave climbing from y=10 to y=6 across colonnades, suspended bridges, and H ferries.',
+      difficulty: 'rare', category: 'cathedral', tags: ['rare', 'climb', 'bridge', 'grand'], weight: 2.9,
+      entry: { y: 10, height: 4, kind: 'floor' }, exit: { y: 6, height: 4, kind: 'ledge' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CCCCCCCCCCCCCCCCCCCCCCCCCCCC',
+        'CC...v....*......*....v...CC',
+        'C...o....===.oo.===...o....C',
+        '...BBB....W..**..W...BBB....',
+        '....W...H.W..BB..W.H..W..*..',
+        '....W..XX........W...T...ooo',
+        '....W..##.o.^..^.o.E.#######',
+        '..T....##.===BB===.##.######',
+        '...E...^.BB#....#.o##.######',
+        '...==.BB...#LLLL#..##.######',
+        '###LL####LL######LL##.######',
+        '############################'
+      ]
+    },
+    // 77. Serpent Aqueduct (28x12, 7 -> 10) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Serpent Aqueduct',
+      plName: 'Akwedukt Węża',
+      desc: 'LEGENDARNY: Kręty, opadający akwedukt z wysokim startem (y=7), nurkowaniem nad lawą i wyjściem na dnie (y=10).',
+      enDesc: 'LEGENDARY: A winding S-curve aqueduct dropping from a high entry (y=7) over magma vaults to a deep exit (y=10).',
+      difficulty: 'rare', category: 'aqueduct', tags: ['rare', 'descent', 'lava', 'curve'], weight: 2.9,
+      entry: { y: 7, height: 4, kind: 'ledge' }, exit: { y: 10, height: 4, kind: 'floor' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CCCCCCCCCCCC................',
+        'CCCCCCC*...CCC....*....CCCCC',
+        'CCCC..ooo...C....===..CCCCCC',
+        'CC...=====...o..o.v#.CCCCCCC',
+        '....o.#v#...BB..#..#.CCCCCCC',
+        '..T...#.#..XX#.....#....o...',
+        '...E..#....##o..o..#...XX...',
+        '#####..oH..#.#..oH.#..###...',
+        '#####..##..#.#..##.#..#v#.T.',
+        '#####.#LL#.#.#.#LL##..#^#...',
+        '#####.####.#.#.####...######',
+        '############################'
+      ]
+    },
+    // 78. Obsidian Sawblade (28x12, 10 -> 10) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Obsidian Sawblade',
+      plName: 'Obsydianowa Piła',
+      desc: 'WSZETRUDNY: Ząbkowana pułapka z naprzemiennymi kłami kolców ^, rozpadlinami lawy i niskimi zębami sufitu v.',
+      enDesc: 'EXTREME: A serrated obsidian gauntlet of alternating spike teeth, lava crevices, razor-thin X perches, and ceiling fangs.',
+      difficulty: 'extreme', category: 'gauntlet', tags: ['extreme', 'spikes', 'precision', 'rhythm'], weight: 2.8,
+      entry: { y: 10, height: 4, kind: 'floor' }, exit: { y: 10, height: 4, kind: 'floor' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CCC..CCC...CCCCCC...CCC..CCC',
+        'CC...v....C..**..C....v...CC',
+        'C...*..o..C..oo..C..o..*...C',
+        '...===.B#...CCCC...#B.===...',
+        '....v..#v...v..v...v#..v....',
+        '...o..^#..H..^^..H..#^..o...',
+        '...X..==..o..BB..o..==..X...',
+        '..T.......X......X.......T..',
+        '....o....##..oo..##....o....',
+        '....o..E...o.BB.o...E..o....',
+        '####LL##LL##LLLL##LL##LL####',
+        '############################'
+      ]
+    },
+    // 79. Abyssal Clocktower (28x12, 6 -> 10) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Abyssal Clocktower',
+      plName: 'Otchłań Dzwonnicy',
+      desc: 'WSZETRUDNY: Kaskadowy skok w dół z y=6 na y=10 przez pionowe windy M, kruche balkony X i strażników E.',
+      enDesc: 'EXTREME: A steep cascade drop from y=6 to y=10 through vertical M lifts, collapsing balconies, and skeleton guards.',
+      difficulty: 'extreme', category: 'tower', tags: ['extreme', 'descent', 'movers', 'combat'], weight: 2.8,
+      entry: { y: 6, height: 4, kind: 'ledge' }, exit: { y: 10, height: 4, kind: 'floor' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CCCCCCCCCC....CCCC....CCCCCC',
+        'CCCC*.....o...C**C...o..*CCC',
+        'CCC.===..BBB..CCCC..BBB..CCC',
+        'CC..#v#...#...o..o...#..#vCC',
+        '..T.....M.#...====...#.M..#.',
+        '...o....o.XX...vv...XX.o..#.',
+        '####...#..#..o.^^.o..#.#..#.',
+        '####.XX..E...######...E.XX..',
+        '####.##..==..#LLLL#..==.#...',
+        '####.##..^...######...^..T..',
+        '####LLLL###..######..###.###',
+        '############################'
+      ]
+    },
+    // 80. Forge of the Ancients (28x12, 10 -> 8) [CERTIFIED by LevelValidatorBot]
+    {
+      name: 'Forge of the Ancients',
+      plName: 'Kuźnia Pradawnych',
+      desc: 'WSZETRUDNY: Pradawna huta z podwójnymi kotłami magmy, wiszącymi kładkami B, windą M i skokiem na taras y=8.',
+      enDesc: 'EXTREME: An ancient smelter featuring twin elevated magma cauldrons, suspended catwalks, an M lift, and a terrace finish.',
+      difficulty: 'extreme', category: 'forge', tags: ['extreme', 'lava', 'cauldron', 'boss'], weight: 2.8,
+      entry: { y: 10, height: 4, kind: 'floor' }, exit: { y: 8, height: 4, kind: 'ledge' },
+      safeEntry: 3, safeExit: 3, lockY: true, guaranteedBonus: true, bonusProb: 1.0, coinProb: 0.92,
+      rows: [
+        'CCCCC.....*......*.....CCCCC',
+        'CCC..o...oo..oo..oo...o..CCC',
+        'C...===..##..==..##..===...C',
+        '...#LLL#.##..**..##..o..o...',
+        '...#####..o..BB..o...#LLL#..',
+        '....o..o..o..##..o...#####..',
+        '...BB..o...o.^^.o...M..v#...',
+        '.......M..B######B..#..#..T.',
+        '..T.E.....#LLLLLL#..#.E..###',
+        '...###...##########..##..###',
+        '#####LL###.######.###LL#####',
+        '############################'
+      ]
     }
   ];
 
@@ -3645,38 +4390,38 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   })();
 
   const HAT_CATALOG = [
-    { id: 'miner',     name: "MINER'S HAT",   price: 0,    main: '#ffd21a', hi: '#fff48c', dark: '#c78500', style: 'helmet' },
-    { id: 'worrier',   name: 'WORRIER PLUSH', price: 150,  main: '#4a2813', hi: '#784624', dark: '#1a1b1f', style: 'worrier', special: true },
-    { id: 'faze',      name: 'FAZE FAN',      price: 200,  main: '#e81c2b', hi: '#ff4d5a', dark: '#14151a', style: 'faze', special: true },
-    { id: 'xmas',      name: 'XMAS SANTA',    price: 150,  main: '#c4101c', hi: '#ef2b39', dark: '#7a070f', style: 'santa' },
-    { id: 'guard',     name: 'NIGHT GUARD',  price: 200,  main: '#5c355c', hi: '#784878', dark: '#3d203d', style: 'guard' },
-    { id: 'burger',    name: 'BURGER HAT',   price: 300,  main: '#e89524', hi: '#ffcb57', dark: '#8c3d0e', style: 'burger' },
-    { id: 'frost',     name: 'FROST SANTA',  price: 320,  main: '#2498d6', hi: '#66ccff', dark: '#135c8a', style: 'frost_santa' },
-    { id: 'medic',     name: 'MEDIC BOX',    price: 350,  main: '#f2edd5', hi: '#ffffff', dark: '#c7bda0', style: 'medic' },
-    { id: 'worker',    name: "WORKER'S HAT", price: 250,  main: '#f2570e', hi: '#ff9645', dark: '#a62d02', style: 'helmet' },
-    { id: 'chief',     name: "CHIEF'S HAT",  price: 400,  main: '#eff2f5', hi: '#ffffff', dark: '#9ea6b2', style: 'helmet' },
-    { id: 'aviator_y', name: 'GOLD AVIATOR', price: 450,  main: '#f2c118', hi: '#ffe76b', dark: '#a37505', style: 'aviator' },
-    { id: 'aviator_b', name: 'BLUE AVIATOR', price: 500,  main: '#2672ad', hi: '#5aa6e0', dark: '#15446b', style: 'aviator' },
-    { id: 'jungle',    name: 'JUNGLE HAT',   price: 550,  main: '#38a63c', hi: '#6de066', dark: '#1e6922', style: 'pith' },
-    { id: 'pink_cap',  name: 'PINK TRUCKER', price: 600,  main: '#e81e9e', hi: '#ff69c7', dark: '#9c0d68', style: 'trucker', front: '#ffe3f5', patch: '#e81e9e' },
-    { id: 'blue_cap',  name: 'BLUE TRUCKER', price: 650,  main: '#3c77a3', hi: '#6ba8d6', dark: '#204969', style: 'trucker', front: '#d8eefc', patch: '#2b5d85' },
-    { id: 'safari',    name: 'SAFARI HAT',   price: 700,  main: '#f2c122', hi: '#ffe575', dark: '#a8740a', style: 'safari' },
-    { id: 'rasta',     name: 'RASTA BEANIE', price: 750,  main: '#f22424', hi: '#ffe429', dark: '#18c426', style: 'rasta' },
-    { id: 'baseball',  name: 'BASEBALL CAP', price: 850,  main: '#d93420', hi: '#ff6f57', dark: '#8c1a0e', style: 'trucker', front: '#fff1cc', patch: '#d93420' },
-    { id: 'viking',    name: 'VIKING HELM',  price: 1000, main: '#7b8491', hi: '#b8c2cf', dark: '#464d57', style: 'viking' },
-    { id: 'crown',     name: 'GOLD CROWN',   price: 1300, main: '#ffd426', hi: '#fff699', dark: '#b57b05', style: 'crown' },
-    { id: 'knight',    name: 'KNIGHT VISOR', price: 1600, main: '#9aa4b0', hi: '#d8e0eb', dark: '#545c66', style: 'knight' },
-    { id: 'cyber',     name: 'CYBER VISOR',  price: 2000, main: '#2a3240', hi: '#4d5c73', dark: '#13171f', style: 'cyber' },
-    { id: 'wizard',    name: 'WIZARD HAT',   price: 2500, main: '#5b2896', hi: '#9152d9', dark: '#34135c', style: 'wizard' }
+    { id: 'miner',     name: "MINER'S HAT",   plName: 'KASK GÓRNIKA',      price: 0,    main: '#ffd21a', hi: '#fff48c', dark: '#c78500', style: 'helmet' },
+    { id: 'worrier',   name: 'WORRIER PLUSH', plName: 'WORRIER PLUSH',     price: 150,  main: '#4a2813', hi: '#784624', dark: '#1a1b1f', style: 'worrier', special: true },
+    { id: 'faze',      name: 'FAZE FAN',      plName: 'FAN FAZE CLAN',     price: 200,  main: '#e81c2b', hi: '#ff4d5a', dark: '#14151a', style: 'faze', special: true },
+    { id: 'xmas',      name: 'XMAS SANTA',    plName: 'ŚWIĄTECZNY MIKOŁAJ',price: 150,  main: '#c4101c', hi: '#ef2b39', dark: '#7a070f', style: 'santa' },
+    { id: 'guard',     name: 'NIGHT GUARD',   plName: 'NOCNY STRÓŻ',       price: 200,  main: '#5c355c', hi: '#784878', dark: '#3d203d', style: 'guard' },
+    { id: 'burger',    name: 'BURGER HAT',    plName: 'CZAPKA BURGER',     price: 300,  main: '#e89524', hi: '#ffcb57', dark: '#8c3d0e', style: 'burger' },
+    { id: 'frost',     name: 'FROST SANTA',   plName: 'MROŹNY MIKOŁAJ',    price: 320,  main: '#2498d6', hi: '#66ccff', dark: '#135c8a', style: 'frost_santa' },
+    { id: 'medic',     name: 'MEDIC BOX',     plName: 'APTECZKA',          price: 350,  main: '#f2edd5', hi: '#ffffff', dark: '#c7bda0', style: 'medic' },
+    { id: 'worker',    name: "WORKER'S HAT",  plName: 'KASK BUDOWLANY',    price: 250,  main: '#f2570e', hi: '#ff9645', dark: '#a62d02', style: 'helmet' },
+    { id: 'chief',     name: "CHIEF'S HAT",   plName: 'KASK SZEFA',        price: 400,  main: '#eff2f5', hi: '#ffffff', dark: '#9ea6b2', style: 'helmet' },
+    { id: 'aviator_y', name: 'GOLD AVIATOR',  plName: 'ZŁOTY LOTNIK',      price: 450,  main: '#f2c118', hi: '#ffe76b', dark: '#a37505', style: 'aviator' },
+    { id: 'aviator_b', name: 'BLUE AVIATOR',  plName: 'BŁĘKITNY LOTNIK',   price: 500,  main: '#2672ad', hi: '#5aa6e0', dark: '#15446b', style: 'aviator' },
+    { id: 'jungle',    name: 'JUNGLE HAT',    plName: 'KAPELUSZ DŻUNGLI',  price: 550,  main: '#38a63c', hi: '#6de066', dark: '#1e6922', style: 'pith' },
+    { id: 'pink_cap',  name: 'PINK TRUCKER',  plName: 'RÓŻOWA CZAPKA',     price: 600,  main: '#e81e9e', hi: '#ff69c7', dark: '#9c0d68', style: 'trucker', front: '#ffe3f5', patch: '#e81e9e' },
+    { id: 'blue_cap',  name: 'BLUE TRUCKER',  plName: 'NIEBIESKA CZAPKA',  price: 650,  main: '#3c77a3', hi: '#6ba8d6', dark: '#204969', style: 'trucker', front: '#d8eefc', patch: '#2b5d85' },
+    { id: 'safari',    name: 'SAFARI HAT',    plName: 'KAPELUSZ SAFARI',   price: 700,  main: '#f2c122', hi: '#ffe575', dark: '#a8740a', style: 'safari' },
+    { id: 'rasta',     name: 'RASTA BEANIE',  plName: 'CZAPKA RASTA',      price: 750,  main: '#f22424', hi: '#ffe429', dark: '#18c426', style: 'rasta' },
+    { id: 'baseball',  name: 'BASEBALL CAP',  plName: 'BEJSBOLÓWKA',       price: 850,  main: '#d93420', hi: '#ff6f57', dark: '#8c1a0e', style: 'trucker', front: '#fff1cc', patch: '#d93420' },
+    { id: 'viking',    name: 'VIKING HELM',   plName: 'HEŁM WIKINGA',      price: 1000, main: '#7b8491', hi: '#b8c2cf', dark: '#464d57', style: 'viking' },
+    { id: 'crown',     name: 'GOLD CROWN',    plName: 'ZŁOTA KORONA',      price: 1300, main: '#ffd426', hi: '#fff699', dark: '#b57b05', style: 'crown' },
+    { id: 'knight',    name: 'KNIGHT VISOR',  plName: 'PRZYŁBICA RYCERSKA',price: 1600, main: '#9aa4b0', hi: '#d8e0eb', dark: '#545c66', style: 'knight' },
+    { id: 'cyber',     name: 'CYBER VISOR',   plName: 'CYBERWIZJER',       price: 2000, main: '#2a3240', hi: '#4d5c73', dark: '#13171f', style: 'cyber' },
+    { id: 'wizard',    name: 'WIZARD HAT',    plName: 'KAPELUSZ MAGA',     price: 2500, main: '#5b2896', hi: '#9152d9', dark: '#34135c', style: 'wizard' }
   ];
 
   const UPGRADE_CATALOG = [
-    { id: 'boots',  name: 'MAGIC BOOTS',      price: 150, desc: 'GIVE YOU AN ABILITY TO PERFORM DOUBLE JUMPS' },
-    { id: 'ring',   name: 'RING OF POWER',    price: 250, desc: '2X WHITE DIAMONDS + 50% LONGER POWERUPS' },
-    { id: 'amulet', name: 'AMULET OF WEALTH', price: 350, desc: 'DOUBLES ALL GOLD COINS COLLECTED ON RUNS' },
-    { id: 'magnet', name: 'MAGNET GLOVE',     price: 450, desc: 'PASSIVELY PULLS NEARBY GEMS TOWARD YOU' },
-    { id: 'shield', name: 'AEGIS SHIELD',     price: 600, desc: 'START EVERY RUN WITH A PROTECTIVE SHIELD' },
-    { id: 'jetpack',name: 'JETPACK BELT',     price: 900, desc: 'PRESS SHIFT / E FOR MID-AIR BOOST DASH' }
+    { id: 'boots',  name: 'MAGIC BOOTS',      plName: 'MAGICZNE BUTY',        price: 150, desc: 'GIVE YOU AN ABILITY TO PERFORM DOUBLE JUMPS',       plDesc: 'ODBLOKOWUJĄ PODWÓJNY SKOK W POWIETRZU' },
+    { id: 'ring',   name: 'RING OF POWER',    plName: 'PIERŚCIEŃ MOCY',       price: 250, desc: '2X WHITE DIAMONDS + 50% LONGER POWERUPS',           plDesc: '2× WIĘCEJ DIAMENTÓW I +50% CZASU WZMOCNIEŃ' },
+    { id: 'amulet', name: 'AMULET OF WEALTH', plName: 'AMULET BOGACTWA',      price: 350, desc: 'DOUBLES ALL GOLD COINS COLLECTED ON RUNS',          plDesc: 'PODWAJA WSZYSTKIE ZBIERANE ZŁOTE MONETY' },
+    { id: 'magnet', name: 'MAGNET GLOVE',     plName: 'RĘKAWICA MAGNETYCZNA', price: 450, desc: 'PASSIVELY PULLS NEARBY GEMS TOWARD YOU',            plDesc: 'STALE PRZYCIĄGA POBLISKIE MONETY I DIAMENTY' },
+    { id: 'shield', name: 'AEGIS SHIELD',     plName: 'TARCZA EGIDY',         price: 600, desc: 'START EVERY RUN WITH A PROTECTIVE SHIELD',          plDesc: 'ROZPOCZYNASZ KAŻDY BIEG Z TARCZĄ OCHRONNĄ' },
+    { id: 'jetpack',name: 'JETPACK BELT',     plName: 'PLECAK ODRZUTOWY',     price: 900, desc: 'PRESS SHIFT / E FOR MID-AIR BOOST DASH',            plDesc: 'NACIŚNIJ SHIFT / E, ABY WYKONAĆ DOPALENIE W LOCIE' }
   ];
 
   function getHatDef(id) {
@@ -4308,12 +5053,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 
       // Name marker near top ceiling (with micro-modifier icon when active)
       const modTag = meta.modifier === 'crystal_surge' ? ' ✦' : meta.modifier === 'high_stakes' ? ' 🔥' : '';
-      const diffLbl = DIFF_LABELS[meta.difficulty] || meta.difficulty.toUpperCase();
+      const diffLbl = diffLabel(meta.difficulty);
       const marker = SegmentPool.take();
       marker.x = baseSegX + 0.6;
       marker.y = 0.85;
       marker.kind = 'marker';
-      marker.label = meta.isConnector ? `⇄ ${meta.plName}` : `${meta.difficulty === 'extreme' ? '☠ ' : meta.difficulty === 'rare' ? '✦ ' : ''}${meta.name} [${diffLbl}]${modTag}`;
+      marker.label = meta.isConnector ? `⇄ ${getStructTitle(meta)}` : `${meta.difficulty === 'extreme' ? '☠ ' : meta.difficulty === 'rare' ? '✦ ' : ''}${getStructTitle(meta)} [${diffLbl}]${modTag}`;
       marker.segId = meta.id;
       tiles.push(marker);
 
@@ -4387,14 +5132,14 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     document.querySelector('#hint').textContent = `MALUJ PŁYTKAMI PO MAPIE · ENTRY y=${st.entry.y} → EXIT y=${st.exit.y}`;
     document.querySelector('#structInfo').innerHTML =
       `<b>${st.isEdited ? '✎ ' : ''}${st.plName}</b> (${st.width}×${st.height})<br>` +
-      `${st.desc}<br>` +
-      `Wejście: <b>y=${st.entry.y}</b> · Wyjście: <b>y=${st.exit.y}</b> · Sloty: <b>${st.obstacleSlots.length + st.enemySlots.length + st.bonusSlots.length}</b><br>` +
-      `Walidacja: <b style="color:${st.validation.ok ? '#9ef2a6' : '#ff9e8a'}">${st.validation.ok ? 'OK ✓' : 'BŁĄD!'}</b>` +
+      `${getStructDesc(st)}<br>` +
+      `${T('edEntry')}: <b>y=${st.entry.y}</b> · ${T('edExit')}: <b>y=${st.exit.y}</b> · ${T('edSlots')}: <b>${st.obstacleSlots.length + st.enemySlots.length + st.bonusSlots.length}</b><br>` +
+      `${T('edValidation')}: <b style="color:${st.validation.ok ? '#9ef2a6' : '#ff9e8a'}">${st.validation.ok ? 'OK ✓' : 'ERR!'}</b>` +
       (st.validation.errors.length ? `<br><span style="color:#ff9e8a">${st.validation.errors[0]}</span>` : '') +
       `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">` +
-      `<button class="btn tiny" id="testStructBtn">▶ TESTUJ TĘ MAPĘ</button>` +
-      (isBuiltin && st.isEdited ? `<button class="btn secondary tiny" id="resetStructBtn">↺ DOMYŚLNA</button>` : '') +
-      `<button class="btn secondary tiny" id="exitStructBtn">✕ PLANSZA</button>` +
+      `<button class="btn tiny" id="testStructBtn">${T('edTestMap')}</button>` +
+      (isBuiltin && st.isEdited ? `<button class="btn secondary tiny" id="resetStructBtn">${T('edResetDef')}</button>` : '') +
+      `<button class="btn secondary tiny" id="exitStructBtn">${T('edBackBoard')}</button>` +
       `</div>`;
     const testBtn = document.querySelector('#testStructBtn');
     if (testBtn) testBtn.onclick = () => startRun(undefined, st);
@@ -4468,8 +5213,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const prevScroll = list.scrollTop;
     list.innerHTML = all.map(s => `
       <button class="librow ${previewStructId === s.id ? 'selected' : ''}" data-sid="${s.id}">
-        <span title="${s.plName}">${s.isCustom ? '★ ' : s.isEdited ? '✎ ' : ''}${s.name}</span>
-        <em class="badge ${s.difficulty}">${DIFF_LABELS[s.difficulty] || s.difficulty.toUpperCase()}</em>
+        <span title="${escapeHTML(currentLang === 'pl' ? s.name : s.plName)}">${s.isCustom ? '★ ' : s.isEdited ? '✎ ' : ''}${escapeHTML(getStructTitle(s))}</span>
+        <em class="badge ${s.difficulty}">${diffLabel(s.difficulty)}</em>
       </button>
     `).join('');
     list.scrollTop = prevScroll;
@@ -4499,7 +5244,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const valEl = document.querySelector('#telValid');
     valEl.textContent = summary.issues.length === 0
       ? `${summary.ok} / ${summary.total} OK ✓`
-      : `${summary.ok}/${summary.total} (${summary.issues.length} błędów)`;
+      : T('edErrCount', { ok: summary.ok, total: summary.total, e: summary.issues.length });
     valEl.style.color = summary.issues.length === 0 ? '#9ef2a6' : '#ff9e8a';
     if (summary.issues.length > 0) console.warn('Structure validation issues:', summary.issues);
   }
@@ -4510,12 +5255,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const mm = Math.floor(runTime / 60);
     const ss = String(Math.floor(runTime % 60)).padStart(2, '0');
     document.querySelector('#telPhase').textContent = play
-      ? `${phase.name.split('·')[0].trim()} · ${mm}:${ss}`
-      : `Gotowy · ${mm}:${ss}`;
+      ? `${getPhaseLabel(phase)} · ${mm}:${ss}`
+      : `${T('edReady')} · ${mm}:${ss}`;
     const activeBiome = play ? getBiomeForTime(runTime) : generator.currentBiome;
     const biomeEl = document.querySelector('#telBiome');
     if (biomeEl) {
-      biomeEl.textContent = `${activeBiome.short} · ${Math.round(generator.tension)}%`;
+      biomeEl.textContent = `${getBiomeShort(activeBiome)} · ${Math.round(generator.tension)}%`;
       biomeEl.style.color = generator.tension >= 72 ? '#ffab94' : '#fff0c4';
     }
     document.querySelector('#telDiscovered').textContent = `${generator.discovered.size} / ${all.length}`;
@@ -4526,13 +5271,13 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     }
     const histEl = document.querySelector('#telHistory');
     if (!generator.history.length) {
-      histEl.innerHTML = '<span style="color:#8f7e62">brak</span>';
+      histEl.innerHTML = `<span style="color:#8f7e62">${T('edHistNone')}</span>`;
     } else {
       histEl.innerHTML = generator.history.map(id => {
         const s = all.find(q => q.id === id);
         if (!s) return '';
         const cls = s.difficulty === 'extreme' ? 'extreme' : s.difficulty === 'hard' ? 'hard' : s.difficulty === 'rare' ? 'rare' : s.difficulty === 'epic' ? 'epic' : '';
-        return `<span class="hchip ${cls}">${s.name}</span>`;
+        return `<span class="hchip ${cls}">${escapeHTML(getStructTitle(s))}</span>`;
       }).join('');
     }
     document.querySelector('#seedFoot').textContent = `SEED: ${generator.seed}`;
@@ -4621,8 +5366,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const runs = Array.isArray(runsRaw) ? runsRaw : [];
     const playerName = safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK';
 
-    // Determine tournament placement by best time BEFORE appending this run so podium beats award Gold/Silver/Bronze cups!
-    const existingBoardTimes = CLASSIC_RIVALS.map(r => r.timeSec)
+    // Determine tournament placement against real players (no fake rivals!)
+    const existingBoardTimes = (Array.isArray(cloudTourneyBoard) ? cloudTourneyBoard.filter(r => !cloudUser || r.user_id !== cloudUser.id).map(r => Number(r.time_sec) || 0) : [])
       .concat(runs.filter(r => r && r.season === currentYear).map(r => (typeof r.timeSec === 'number' ? r.timeSec : (r.meters || 0) / 3.4)))
       .sort((a, b) => b - a);
     let place = 1;
@@ -4667,20 +5412,20 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const renderRunResultHTML = (pl, cup, cloudNote = '') => {
       const cupCls = cup === 'silver' ? 'silver' : cup === 'bronze' ? 'bronze' : '';
       const cb = cup === 'gold'
-        ? `<div class="go-cup-banner">🥇 1. MIEJSCE! ZŁOTY PUCHAREK (+9 PKT)</div>`
+        ? `<div class="go-cup-banner">${T('goCupGold')}</div>`
         : cup === 'silver'
-        ? `<div class="go-cup-banner silver">🥈 2. MIEJSCE! SREBRNY PUCHAREK (+3 PKT)</div>`
+        ? `<div class="go-cup-banner silver">${T('goCupSilver')}</div>`
         : cup === 'bronze'
-        ? `<div class="go-cup-banner bronze">🥉 3. MIEJSCE! BRĄZOWY PUCHAREK (+1 PKT)</div>`
+        ? `<div class="go-cup-banner bronze">${T('goCupBronze')}</div>`
         : '';
       document.querySelector('#runResult').innerHTML =
         `<div class="go-stats-grid">` +
-          `<div class="go-stat"><label>CZAS</label><strong>${fmtRunTime(finalTimeSec)}</strong></div>` +
-          `<div class="go-stat"><label>DYSTANS</label><strong>${meters} m</strong></div>` +
-          `<div class="go-stat"><label>MONETY</label><strong>${runCoins}</strong></div>` +
-          `<div class="go-stat"><label>POZYCJA</label><strong>#${pl}</strong></div>` +
+          `<div class="go-stat"><label>${T('goStatTime')}</label><strong>${fmtRunTime(finalTimeSec)}</strong></div>` +
+          `<div class="go-stat"><label>${T('goStatDist')}</label><strong>${meters} m</strong></div>` +
+          `<div class="go-stat"><label>${T('goStatCoins')}</label><strong>${runCoins}</strong></div>` +
+          `<div class="go-stat"><label>${T('goStatPlace')}</label><strong>#${pl}</strong></div>` +
         `</div>` +
-        `<div style="font:9.5px 'DM Mono',monospace;color:#f0dfb8;margin-bottom:3px">Odkryte struktury: <b>${generator.discovered.size} / ${generator.getAllStructures().length}</b></div>` +
+        `<div style="font:9.5px 'DM Mono',monospace;color:#f0dfb8;margin-bottom:3px">${T('goDiscovered')} <b>${generator.discovered.size} / ${generator.getAllStructures().length}</b></div>` +
         cb + cloudNote;
     };
 
@@ -4691,17 +5436,17 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const deathMapEl = document.querySelector('#goDeathMap');
     if (deathMapEl) {
       if (deathSegMeta && deathSegMeta.name) {
-        const dl = DIFF_LABELS[deathSegMeta.difficulty] || (deathSegMeta.difficulty || '').toUpperCase();
-        deathMapEl.innerHTML = `☠ POLEGŁEŚ NA: <b>${escapeHTML(deathSegMeta.name)}</b>${dl ? ` <em class="badge ${escapeHTML(deathSegMeta.difficulty || '')}">${escapeHTML(dl)}</em>` : ''}`;
+        const dl = diffLabel(deathSegMeta.difficulty);
+        deathMapEl.innerHTML = `${T('goDeathOn')} <b>${escapeHTML(getStructTitle(deathSegMeta))}</b>${dl ? ` <em class="badge ${escapeHTML(deathSegMeta.difficulty || '')}">${escapeHTML(dl)}</em>` : ''}`;
       } else {
-        deathMapEl.textContent = '☠ POLEGŁEŚ W JASKINI';
+        deathMapEl.textContent = T('goDeathDefault');
       }
     }
 
-    document.querySelector('#play').textContent = '▶ TESTUJ POZIOM';
-    document.querySelector('#mode').textContent = won ? 'WYPRAWA UKOŃCZONA!' : 'KONIEC WYPRAWY';
-    document.querySelector('#hint').textContent = `PRZETRWAŁEŚ ${Math.floor(runTime)} S · ${runCoins} MONET`;
-    renderRunResultHTML(place, awardedCup, isCloudLoggedIn() ? `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#9ef2e4">☁ Zapisywanie wyniku w Supabase...</div>` : '');
+    document.querySelector('#play').textContent = T('edTestLevel');
+    document.querySelector('#mode').textContent = won ? (currentLang === 'en' ? 'EXPEDITION COMPLETE!' : 'WYPRAWA UKOŃCZONA!') : T('goKicker');
+    document.querySelector('#hint').textContent = currentLang === 'en' ? `SURVIVED ${Math.floor(runTime)} S · ${runCoins} COINS` : `PRZETRWAŁEŚ ${Math.floor(runTime)} S · ${runCoins} MONET`;
+    renderRunResultHTML(place, awardedCup, isCloudLoggedIn() ? `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#9ef2e4">${T('goSaving')}</div>` : '');
     gameOverBoardTab = 'today';
     renderGameOverBoard('today', lastRunSummaryForGo);
     document.querySelector('#gameOver').style.display = 'grid';
@@ -4711,7 +5456,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     if (isCloudLoggedIn() && typeof submitRunToCloud === 'function') {
       submitRunToCloud(runPayload).then(res => {
         if (res && res.ok) {
-          renderRunResultHTML(res.place, res.awarded_cup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#8cff9e">☁ Wynik zapisany w globalnym rankingu ✓</div>`);
+          renderRunResultHTML(res.place, res.awarded_cup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#8cff9e">${T('goSaved')}</div>`);
           if (typeof fetchTodayCloudLeaderboard === 'function') fetchTodayCloudLeaderboard();
           renderGameOverBoard(gameOverBoardTab, lastRunSummaryForGo);
         } else if (res && res.error) {
@@ -7533,15 +8278,15 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     lastPreviewSeed = seedVal;
     const sim = window.CaveSystem.simulateRun(180, seedVal);
     document.querySelector('#routeStats').innerHTML =
-      `<span>Seed: <b>${sim.seed}</b></span>` +
-      `<span>Czas: <b>${sim.elapsed} s</b></span>` +
-      `<span>Struktur: <b>${sim.structureCount}</b> (+<b>${sim.connectorCount}</b> łączników)</span>` +
-      `<span>Pokrycie: <b>${sim.uniqueUsed}/${sim.totalLibrary}</b></span>` +
-      `<span>Biomy: <b>${sim.biomesCount}/4</b></span>` +
-      `<span>Modyfikatory: <b>${sim.modifiersApplied}</b></span>` +
-      `<span>Rozjazdy Y: <b style="color:${sim.seamMismatches ? '#ff9e8a' : '#9ef2a6'}">${sim.seamMismatches}</b></span>` +
-      `<span>Powtórki (okno 7): <b style="color:${sim.windowRepeats ? '#ff9e8a' : '#9ef2a6'}">${sim.windowRepeats}</b></span>` +
-      `<span>Błędy hard: <b style="color:${sim.hardViolations ? '#ff9e8a' : '#9ef2a6'}">${sim.hardViolations}</b></span>`;
+      `<span>${T('rtSeed')}: <b>${sim.seed}</b></span>` +
+      `<span>${T('rtTime')}: <b>${sim.elapsed} s</b></span>` +
+      `<span>${T('rtStructs')}: <b>${sim.structureCount}</b> (+<b>${sim.connectorCount}</b> ${T('rtConns')})</span>` +
+      `<span>${T('rtCoverage')}: <b>${sim.uniqueUsed}/${sim.totalLibrary}</b></span>` +
+      `<span>${T('rtBiomes')}: <b>${sim.biomesCount}/4</b></span>` +
+      `<span>${T('rtMods')}: <b>${sim.modifiersApplied}</b></span>` +
+      `<span>${T('rtSeams')}: <b style="color:${sim.seamMismatches ? '#ff9e8a' : '#9ef2a6'}">${sim.seamMismatches}</b></span>` +
+      `<span>${T('rtRepeats')}: <b style="color:${sim.windowRepeats ? '#ff9e8a' : '#9ef2a6'}">${sim.windowRepeats}</b></span>` +
+      `<span>${T('rtHardViol')}: <b style="color:${sim.hardViolations ? '#ff9e8a' : '#9ef2a6'}">${sim.hardViolations}</b></span>`;
 
     const rc = document.querySelector('#routeCanvas');
     const rctx = rc.getContext('2d');
@@ -7615,10 +8360,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       return `
       <div class="rchip">
         <div>
-          <span style="color:${ch.meta.isConnector ? '#9ef2e4' : '#ffe6b0'}">${idx + 1}. ${ch.meta.isConnector ? '⇄ ' : ''}${ch.meta.name}${mIcon}</span>
-          <small>${ch.meta.biomeShort || ''} · y=${ch.meta.entryY}→${ch.meta.exitY} · W=${ch.meta.width}${ch.meta.dy ? ` · dy=${ch.meta.dy}` : ''}</small>
+          <span style="color:${ch.meta.isConnector ? '#9ef2e4' : '#ffe6b0'}">${idx + 1}. ${ch.meta.isConnector ? '⇄ ' : ''}${escapeHTML(getStructTitle(ch.meta))}${mIcon}</span>
+          <small>${getBiomeShort(ch.meta.biomeId ? { id: ch.meta.biomeId, short: ch.meta.biomeShort } : { short: ch.meta.biomeShort || '' })} · y=${ch.meta.entryY}→${ch.meta.exitY} · W=${ch.meta.width}${ch.meta.dy ? ` · dy=${ch.meta.dy}` : ''}</small>
         </div>
-        <em class="badge ${ch.meta.isConnector ? 'easy' : ch.meta.difficulty}">${ch.meta.isConnector ? 'ŁĄCZ' : (DIFF_LABELS[ch.meta.difficulty] || ch.meta.difficulty.toUpperCase())}</em>
+        <em class="badge ${ch.meta.isConnector ? 'easy' : ch.meta.difficulty}">${ch.meta.isConnector ? T('rtConnTag') : diffLabel(ch.meta.difficulty)}</em>
       </div>`;
     }).join('');
 
@@ -7865,20 +8610,18 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   // =========================================================================
   const CUP_POINTS = { gold: 9, silver: 3, bronze: 1 };
 
-  const CLASSIC_RIVALS = [
-    { name: 'MCKIFNON',   meters: 620, hat: 'miner',  timeSec: 150.00 },
-    { name: 'VINCENT',    meters: 440, hat: 'worker', timeSec: 105.00 },
-    { name: 'TIMEKEEPER', meters: 260, hat: 'guard',  timeSec: 60.00 },
-    { name: 'FLIP',       meters: 205, hat: 'xmas',   timeSec: 45.00 },
-    { name: 'KAUNO',      meters: 145, hat: 'jungle', timeSec: 30.00 },
-    { name: 'HEROYOYO',   meters: 95,  hat: 'safari', timeSec: 20.00 }
-  ];
+  // Real players ONLY — fake rivals removed (keep only real Supabase players like HELMET & COLDBLUE)
+  const CLASSIC_RIVALS = [];
 
-  // Freshly RESET Hall of Fame (Tabela Wszech Czasów wyzerowana — czysta karta dla graczy!)
+  // Freshly cleaned leaderboards (one-time local guest run reset — cloud accounts untouched!)
   const HALL_OF_FAME_LEGENDS = [];
   if (safeGet('swarmingtonHofResetV2', '') !== '1') {
     safeSet('swarmingtonTrophies', '{}');
     safeSet('swarmingtonHofResetV2', '1');
+  }
+  if (safeGet('swarmingtonCleanBoardV3', '') !== '1') {
+    safeSet('cavesRuns', '[]');
+    safeSet('swarmingtonCleanBoardV3', '1');
   }
 
   function getCupPoints(g, s, b) {
@@ -7974,8 +8717,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       }
     }
 
-    // Merge current player if not already present in cloud rows
-    if (!foundMeInCloud) {
+    // Merge current player ONLY if they have earned trophies OR the board is completely empty
+    if (!foundMeInCloud && (myCups.total > 0 || rows.length === 0)) {
       rows.push({
         name: myName,
         hat: equippedHatId,
@@ -8036,7 +8779,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     if (ptsEl) {
       const hof = buildHallOfFame('all');
       const myIdx = hof.findIndex(r => r.mine);
-      ptsEl.textContent = `${myCups.points} PKT · #${myIdx + 1} WSZECH CZASÓW`;
+      ptsEl.textContent = T('ptsAllTime', { pts: myCups.points, rank: myIdx >= 0 ? (myIdx + 1) : '—' });
     }
   }
 
@@ -8085,9 +8828,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 
   function renderRankModeBar() {
     return `<div class="rank-mode-bar">
-      <button class="rank-pill ${currentRankMode === 'tournament' ? 'active' : ''}" data-rmode="tournament">⏱ TURNIEJ</button>
-      <button class="rank-pill ${currentRankMode === 'hof' ? 'active' : ''}" data-rmode="hof">${svgTrophy('gold', 13)}<span>WSZECH CZASÓW</span></button>
-      <button class="rank-pill ${currentRankMode === 'cups' ? 'active' : ''}" data-rmode="cups">ℹ MOJE PUCHARKI</button>
+      <button class="rank-pill ${currentRankMode === 'tournament' ? 'active' : ''}" data-rmode="tournament">${T('rankTourney')}</button>
+      <button class="rank-pill ${currentRankMode === 'hof' ? 'active' : ''}" data-rmode="hof">${svgTrophy('gold', 13)}<span>${T('rankHof')}</span></button>
+      <button class="rank-pill ${currentRankMode === 'cups' ? 'active' : ''}" data-rmode="cups">${T('rankCups')}</button>
     </div>`;
   }
 
@@ -8130,12 +8873,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           timeSec: typeof r.timeSec === 'number' ? r.timeSec : (r.meters || 0) / 3.4,
           mine: true
         }));
-    const board = cloudEntries.concat(localRuns).concat(CLASSIC_RIVALS).sort((a, b) => b.timeSec - a.timeSec).slice(0, 14);
+    const board = cloudEntries.concat(localRuns).sort((a, b) => b.timeSec - a.timeSec).slice(0, 14);
 
     document.querySelector('#menuContent').innerHTML = `
       ${renderRankModeBar()}
       <div class="recessed menu-scroll rank-list">
-        ${board.map((r, i) => {
+        ${board.length ? board.map((r, i) => {
           const cupCol = i === 0 ? 'gold' : i === 1 ? 'silver' : 'bronze';
           return `<div class="rank-row ${r.mine ? 'mine' : ''}">
             <span>${svgTrophy(cupCol, 16)}</span>
@@ -8144,18 +8887,18 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(r.name)}</span>
             <span class="r-time">${fmtRunTime(r.timeSec)}</span>
           </div>`;
-        }).join('')}
+        }).join('') : `<div style="padding:16px;text-align:center;font:10px 'DM Mono',monospace;color:#d9c497">${T('emptyTourney')}</div>`}
       </div>
       <div class="rank-footer">
         <div class="tourney-box">
-          <div class="tourney-lbl">TOURNAMENT ENDS IN</div>
+          <div class="tourney-lbl">${T('tourneyEndsIn')}</div>
           <div class="tourney-time" id="tourneyClock">${getTourneyRemaining()}</div>
           <div class="tourney-btns">
-            ${DEV_MODE ? `<button class="sq-orange" id="rankToEditor" title="Przejdź do edytora poziomów">
+            ${DEV_MODE ? `<button class="sq-orange" id="rankToEditor" title="${T('edStop')}">
               <svg width="16" height="18" viewBox="0 0 8 9" shape-rendering="crispEdges"><polygon points="7,0 1,4.5 7,9 7,6.5 4,4.5 7,2.5" fill="#fff"/></svg>
             </button>` : ''}
-            <button class="sq-orange" id="rankToggleHof" title="Otwórz Tabelę Wszech Czasów (Hall of Fame)">${svgTrophy('gold', 22)}</button>
-            ${DEV_MODE ? `<button class="sq-orange" id="rankRoutePreview" title="Podgląd proceduralnej trasy 3 min">
+            <button class="sq-orange" id="rankToggleHof" title="${T('rankHof')}">${svgTrophy('gold', 22)}</button>
+            ${DEV_MODE ? `<button class="sq-orange" id="rankRoutePreview" title="${T('edRouteBtn')}">
               <svg width="24" height="18" viewBox="0 0 14 10" shape-rendering="crispEdges"><circle cx="3.5" cy="2.5" r="2" fill="#fff"/><circle cx="7.5" cy="2.5" r="2" fill="#fff"/><rect x="1" y="4" width="8" height="5" fill="#fff"/><polygon points="9,5 13,3 13,9 9,7" fill="#fff"/></svg>
             </button>` : ''}
           </div>
@@ -8163,17 +8906,17 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         <div class="podium">
           <div class="pod-col">
             <div class="pod-prize">${svgCoin(11)}<span>2500</span></div>
-            <div class="pod-prize" style="color:#d8e8f8"><span>+3 PKT</span></div>
+            <div class="pod-prize" style="color:#d8e8f8"><span>+3 ${currentLang === 'en' ? 'PTS' : 'PKT'}</span></div>
             ${svgTrophy('silver', 28)}
           </div>
           <div class="pod-col first">
             <div class="pod-prize">${svgCoin(11)}<span>5000</span></div>
-            <div class="pod-prize" style="color:#ffe45c"><span>+9 PKT</span></div>
+            <div class="pod-prize" style="color:#ffe45c"><span>+9 ${currentLang === 'en' ? 'PTS' : 'PKT'}</span></div>
             ${svgTrophy('gold', 30)}
           </div>
           <div class="pod-col">
             <div class="pod-prize">${svgCoin(11)}<span>800</span></div>
-            <div class="pod-prize" style="color:#f0a173"><span>+1 PKT</span></div>
+            <div class="pod-prize" style="color:#f0a173"><span>+1 ${currentLang === 'en' ? 'PT' : 'PKT'}</span></div>
             ${svgTrophy('bronze', 28)}
           </div>
         </div>
@@ -8198,21 +8941,22 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     currentRankMode = 'hof';
     currentHofSeason = season;
     const rows = buildHallOfFame(season);
-    const seasonLabel = season === 'all' ? 'WSZECH CZASÓW' : `SEZON ${season}`;
+    const titleStr = season === 'all' ? T('hofTitleAll') : T('hofTitleSeason', { s: season });
+    const ptTag = currentLang === 'en' ? 'PTS' : 'PKT';
 
     document.querySelector('#menuContent').innerHTML = `
       ${renderRankModeBar()}
       <div class="hof-head">
-        <div class="hof-title">${svgTrophy('gold', 15)}<span>HALL OF FAME · ${seasonLabel}</span></div>
+        <div class="hof-title">${svgTrophy('gold', 15)}<span>${titleStr}</span></div>
         <div class="hof-seasons">
-          <button class="hof-season-btn ${season === 'all' ? 'active' : ''}" data-hof-season="all" title="Wszystkie sezony (Wszech Czasów)">${svgTrophy('silver', 12)}<span>ALL</span></button>
+          <button class="hof-season-btn ${season === 'all' ? 'active' : ''}" data-hof-season="all">${svgTrophy('silver', 12)}<span>${T('hofAllBtn')}</span></button>
           <button class="hof-season-btn ${season === '2025' ? 'active' : ''}" data-hof-season="2025">2025</button>
           <button class="hof-season-btn ${season === '2026' ? 'active' : ''}" data-hof-season="2026">2026</button>
         </div>
       </div>
       <div class="recessed menu-scroll hof-list">
         ${rows.map((r, i) => `
-          <div class="hof-row ${r.mine ? 'mine' : ''}" title="${escapeHTML(r.name)}: ${r.g}×9 + ${r.s}×3 + ${r.b}×1 = ${r.points} PKT">
+          <div class="hof-row ${r.mine ? 'mine' : ''}" title="${escapeHTML(r.name)}: ${r.g}×9 + ${r.s}×3 + ${r.b}×1 = ${r.points} ${ptTag}">
             <span class="hof-rank">${i + 1}</span>
             <span>${svgMinerHead(r.hat, 22)}</span>
             <span class="hof-name">${escapeHTML(r.name)}${r.mine ? ' ★' : ''}</span>
@@ -8224,19 +8968,18 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             <span class="hof-pts">${r.points}p</span>
           </div>
         `).join('')}
-        ${rows.length <= 1 ? `<div style="margin-top:12px;padding:10px;background:#2a221a;border:1px solid #1d1610;font:10px/1.55 'DM Mono',monospace;color:#e8d4ad;text-align:center">
-          <b style="color:#ffe45c">🏆 NOWY START TABELI WSZECH CZASÓW!</b><br>
-          Tabela została wyzerowana. Zajmij 1., 2. lub 3. miejsce w Turnieju,<br>
-          aby zdobyć pierwsze Złote (9 PKT), Srebrne (3 PKT) lub Brązowe (1 PKT) pucharki!
+        ${rows.length === 0 ? `<div style="margin-top:12px;padding:10px;background:#2a221a;border:1px solid #1d1610;font:10px/1.55 'DM Mono',monospace;color:#e8d4ad;text-align:center">
+          <b style="color:#ffe45c">${T('hofResetTitle')}</b><br>
+          ${T('hofResetDesc')}
         </div>` : ''}
       </div>
       <div class="hof-footer">
-        <div class="hof-legend" title="System punktacji Hall of Fame">
-          <span>${svgTrophy('gold', 13)}=9 PKT</span>
-          <span>${svgTrophy('silver', 13)}=3 PKT</span>
-          <span>${svgTrophy('bronze', 13)}=1 PKT</span>
+        <div class="hof-legend">
+          <span>${svgTrophy('gold', 13)}=9 ${ptTag}</span>
+          <span>${svgTrophy('silver', 13)}=3 ${ptTag}</span>
+          <span>${svgTrophy('bronze', 13)}=1 ${currentLang === 'en' ? 'PT' : 'PKT'}</span>
         </div>
-        <button class="hof-info-btn" id="openCupsInfoBtn">ℹ MOJE PUCHARKI & ZASADY</button>
+        <button class="hof-info-btn" id="openCupsInfoBtn">${T('hofInfoBtn')}</button>
       </div>`;
 
     bindRankModeBar();
@@ -8264,42 +9007,42 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           <div class="cups-stat">
             ${svgTrophy('gold', 24)}
             <div class="cs-num" style="color:#ffe45c">${allCups.g}</div>
-            <div class="cs-pts">1. MIEJSCA · ${allCups.g * 9} PKT</div>
+            <div class="cs-pts">${T('cupsFirst', { p: allCups.g * 9 })}</div>
           </div>
           <div class="cups-stat">
             ${svgTrophy('silver', 24)}
             <div class="cs-num" style="color:#e6eef7">${allCups.s}</div>
-            <div class="cs-pts">2. MIEJSCA · ${allCups.s * 3} PKT</div>
+            <div class="cs-pts">${T('cupsSecond', { p: allCups.s * 3 })}</div>
           </div>
           <div class="cups-stat">
             ${svgTrophy('bronze', 24)}
             <div class="cs-num" style="color:#f0a173">${allCups.b}</div>
-            <div class="cs-pts">3. MIEJSCA · ${allCups.b * 1} PKT</div>
+            <div class="cs-pts">${T('cupsThird', { p: allCups.b * 1 })}</div>
           </div>
         </div>
 
         <div class="cups-total-bar">
-          <span>ŁĄCZNIE: <b>${allCups.total} PUCH.</b> · <b>${allCups.points} PKT</b> (SEZON ${seasonYear}: ${curCups.points}p)</span>
-          <span>POZYCJA: <b>#${myIdx + 1} / ${hof.length}</b></span>
+          <span>${T('cupsTotal', { t: allCups.total, p: allCups.points, y: seasonYear, sp: curCups.points })}</span>
+          <span>${T('cupsPlace', { i: myIdx >= 0 ? (myIdx + 1) : '—', n: hof.length })}</span>
         </div>
 
         <div class="sort-rules">
-          <div class="sort-rules-title">JAK DZIAŁA SORTOWANIE PUNKTÓW (HALL OF FAME)</div>
+          <div class="sort-rules-title">${T('sortTitle')}</div>
           <div class="sort-rule-row">
-            <span class="sort-rule-left">${svgTrophy('gold', 15)}<span style="color:#ffe45c">ZŁOTY PUCHAREK (1. MIEJSCE)</span></span>
-            <span style="color:#ffe45c">= 9 POINTS (9 PKT)</span>
+            <span class="sort-rule-left">${svgTrophy('gold', 15)}<span style="color:#ffe45c">${T('sortGold')}</span></span>
+            <span style="color:#ffe45c">${T('sortPts', { n: 9 })}</span>
           </div>
           <div class="sort-rule-row">
-            <span class="sort-rule-left">${svgTrophy('silver', 15)}<span style="color:#e6eef7">SREBRNY PUCHAREK (2. MIEJSCE)</span></span>
-            <span style="color:#e6eef7">= 3 POINTS (3 PKT)</span>
+            <span class="sort-rule-left">${svgTrophy('silver', 15)}<span style="color:#e6eef7">${T('sortSilver')}</span></span>
+            <span style="color:#e6eef7">${T('sortPts', { n: 3 })}</span>
           </div>
           <div class="sort-rule-row">
-            <span class="sort-rule-left">${svgTrophy('bronze', 15)}<span style="color:#f0a173">BRĄZOWY PUCHAREK (3. MIEJSCE)</span></span>
-            <span style="color:#f0a173">= 1 POINT (1 PKT)</span>
+            <span class="sort-rule-left">${svgTrophy('bronze', 15)}<span style="color:#f0a173">${T('sortBronze')}</span></span>
+            <span style="color:#f0a173">${T('sortPts', { n: 1 })}</span>
           </div>
           <div class="sort-note">
-            <b>Wzór:</b> PKT = (Złote × 9) + (Srebrne × 3) + (Brązowe × 1). Przy remisie decyduje większa liczba Złotych, potem Srebrnych, następnie Brązowych pucharków.<br>
-            <b>Jak zdobywać:</b> Osiągnij 1., 2. lub 3. najlepszy czas w Turnieju (podium od 1:00 / 1:45 / 2:30 lub pobicie rekordu).${nextAbove ? `<br><b>Następny rywal:</b> ${nextAbove.name} (#${myIdx}) — brakuje <b>${ptsToNext} PKT</b>!` : '<br><b>Jesteś #1 WSZECH CZASÓW!</b>'}
+            ${T('sortNoteFormula')}<br>
+            ${T('sortNoteEarn')}${nextAbove ? `<br>${T('sortNextRival', { name: escapeHTML(nextAbove.name), idx: myIdx, pts: ptsToNext })}` : (myIdx === 0 ? `<br>${T('sortTopOne')}` : '')}
           </div>
         </div>
       </div>`;
@@ -8316,12 +9059,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             const isOwned = ownedHats.has(h.id);
             const isEq = equippedHatId === h.id;
             const btnCls = isEq ? 'equipped' : isOwned ? 'equip' : 'buy';
-            const btnTxt = isEq ? 'EQUIPPED' : isOwned ? 'EQUIP' : `${svgCoin(13)}<span>${h.price}</span>`;
+            const btnTxt = isEq ? T('equipped') : isOwned ? T('equip') : `${svgCoin(13)}<span>${h.price}</span>`;
             return `<div class="hat-card ${h.special ? 'special' : ''}">
-              ${h.special ? '<span class="hat-special-tag">★ SPECIAL</span>' : ''}
-              <div class="hat-name">${h.name}</div>
+              ${h.special ? `<span class="hat-special-tag">${T('specialTag')}</span>` : ''}
+              <div class="hat-name">${escapeHTML(getHatName(h))}</div>
               <div class="hat-icon-wrap">${svgMinerHead(h.id, h.special ? 54 : 48)}</div>
-              <button class="hat-btn ${btnCls}" data-hat-id="${h.id}" title="${!isOwned && coins < h.price ? 'Za mało monet!' : ''}">${btnTxt}</button>
+              <button class="hat-btn ${btnCls}" data-hat-id="${h.id}" title="${!isOwned && coins < h.price ? T('notEnoughCoins') : ''}">${btnTxt}</button>
             </div>`;
           }).join('')}
         </div>
@@ -8379,10 +9122,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             return `<div class="upg-row">
               <div class="recessed upg-icon-box">${iconFor[u.id]}</div>
               <div class="upg-info">
-                <div class="upg-title">${u.name}</div>
-                <div class="upg-desc">${u.desc}</div>
+                <div class="upg-title">${escapeHTML(getUpgradeName(u))}</div>
+                <div class="upg-desc">${escapeHTML(getUpgradeDesc(u))}</div>
                 <button class="upg-btn ${isOwned ? 'owned' : 'buy'}" data-upg-id="${u.id}">
-                  ${isOwned ? 'OWNED ✓' : `${svgCoin(15)}<span>${u.price}</span>`}
+                  ${isOwned ? T('owned') : `${svgCoin(15)}<span>${u.price}</span>`}
                 </button>
               </div>
             </div>`;
@@ -8415,12 +9158,14 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 
   function renderTreasureTab() {
     const claimed = Boolean(isCloudLoggedIn() && cloudProfile && cloudProfile.starter_chest_claimed);
+    const totalCount = (typeof generator !== 'undefined' && generator && typeof generator.getAllStructures === 'function')
+      ? generator.getAllStructures().length : 80;
     document.querySelector('#menuContent').innerHTML = `
       <div class="recessed menu-scroll" style="height:100%;padding:14px">
-        <h3 class="menu-h3">SWARMINGTON · SKARBIEC</h3>
-        <p class="menu-tip">Zbieraj kryształy, diamenty i kule powerupów (Shield, Magnet, 2X Fever) na 71 strukturach (w tym 6 EPICKICH, 14 LEGENDARNYCH i 8 WSZETRUDNYCH!)</p>
-        <p class="menu-tip">Odbierz skrzynię startową, aby przetestować skiny XMAS SANTA, NIGHT GUARD, Magic Boots i Jetpack Belt:</p>
-        <button class="menu-orange-btn" id="claimChestBtn" ${claimed ? 'disabled style="margin-top:12px;max-width:290px;opacity:.65;cursor:default"' : 'style="margin-top:12px;max-width:290px"'}>${claimed ? '<span>ODEBRANO +500 ✓</span>' : `${svgTwinCoins(20)}<span>+500 COINS CHEST</span>`}</button>
+        <h3 class="menu-h3">${T('treasureTitle')}</h3>
+        <p class="menu-tip">${T('treasureDesc1', { n: totalCount })}</p>
+        <p class="menu-tip">${T('treasureDesc2')}</p>
+        <button class="menu-orange-btn" id="claimChestBtn" ${claimed ? 'disabled style="margin-top:12px;max-width:290px;opacity:.65;cursor:default"' : 'style="margin-top:12px;max-width:290px"'}>${claimed ? `<span>${T('chestClaimed')}</span>` : `${svgTwinCoins(20)}<span>${T('chestBtn')}</span>`}</button>
       </div>`;
     const btn = document.querySelector('#claimChestBtn');
     if (btn && !claimed) {
@@ -8429,17 +9174,17 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           btn.disabled = true;
           const { data, error } = await sbClient.rpc('claim_starter_chest');
           if (error) {
-            btn.innerHTML = `<span>${escapeHTML(error.message || 'ODEBRANO')}</span>`;
+            btn.innerHTML = `<span>${escapeHTML(error.message || T('chestClaimed'))}</span>`;
             return;
           }
           if (data) applyCloudProfile(data);
-          btn.innerHTML = '<span>ODEBRANO +500 ✓</span>';
+          btn.innerHTML = `<span>${T('chestClaimed')}</span>`;
           return;
         }
         const bank = (Number(safeGet('cavesBank', 0)) || 0) + 500;
         safeSet('cavesBank', bank);
         refreshProfileCard();
-        btn.innerHTML = '<span>ODEBRANO +500 ✓</span>';
+        btn.innerHTML = `<span>${T('chestClaimed')}</span>`;
       };
     }
   }
@@ -8450,15 +9195,15 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const myCups = getPlayerTrophies('all');
     document.querySelector('#menuContent').innerHTML = `
       <div class="recessed menu-scroll" style="height:100%;padding:12px">
-        <h3 class="menu-h3">ACHIEVEMENTS</h3>
-        <div class="ach-row"><span>FIRST EXPEDITION</span><span>${best > 0 ? '★' : '◇'}</span></div>
-        <div class="ach-row"><span>CAVE EXPLORER (250 m)</span><span>${best >= 250 ? '★' : '◇'}</span></div>
-        <div class="ach-row"><span>DEEP MASTER (1000 m)</span><span>${best >= 1000 ? '★' : '◇'}</span></div>
-        <div class="ach-row"><span>PODIUM TROPHY (1+ PUCHAREK)</span><span>${myCups.total >= 1 ? '★' : '◇'}</span></div>
-        <div class="ach-row"><span>GOLD CHAMPION (1. MIEJSCE)</span><span>${myCups.g >= 1 ? '★' : '◇'}</span></div>
-        <div class="ach-row"><span>GADGET MASTER (3+ GADGETS)</span><span>${ownedUpgrades.size >= 3 ? '★' : '◇'}</span></div>
-        <div class="ach-row"><span>SKIN COLLECTOR (4+ SKINS)</span><span>${ownedHats.size >= 4 ? '★' : '◇'}</span></div>
-        <p class="menu-tip" style="margin-top:10px">BEST: ${String(best).padStart(4, '0')} m · COINS: ${bank} · HOF: ${myCups.points} PKT</p>
+        <h3 class="menu-h3">${T('achTitle')}</h3>
+        <div class="ach-row"><span>${T('ach1')}</span><span>${best > 0 ? '★' : '◇'}</span></div>
+        <div class="ach-row"><span>${T('ach2')}</span><span>${best >= 250 ? '★' : '◇'}</span></div>
+        <div class="ach-row"><span>${T('ach3')}</span><span>${best >= 1000 ? '★' : '◇'}</span></div>
+        <div class="ach-row"><span>${T('ach4')}</span><span>${myCups.total >= 1 ? '★' : '◇'}</span></div>
+        <div class="ach-row"><span>${T('ach5')}</span><span>${myCups.g >= 1 ? '★' : '◇'}</span></div>
+        <div class="ach-row"><span>${T('ach6')}</span><span>${ownedUpgrades.size >= 3 ? '★' : '◇'}</span></div>
+        <div class="ach-row"><span>${T('ach7')}</span><span>${ownedHats.size >= 4 ? '★' : '◇'}</span></div>
+        <p class="menu-tip" style="margin-top:10px">${T('achFoot', { best: String(best).padStart(4, '0'), bank, pts: myCups.points })}</p>
       </div>`;
   }
 
@@ -8501,10 +9246,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         const prov = (cloudAccountMeta && cloudAccountMeta.auth_provider ? cloudAccountMeta.auth_provider : 'email').toUpperCase();
         const provLbl = prov === 'AZURE' ? 'OUTLOOK' : prov;
         pill.className = 'auth-status-pill online';
-        pill.textContent = `☁ ${provLbl} · ONLINE`;
+        pill.textContent = T('onlinePill', { prov: provLbl });
       } else {
         pill.className = 'auth-status-pill';
-        pill.textContent = isOnlineSupabaseConfigured() ? '🔑 ZALOGUJ SIĘ (CLOUD)' : '● TRYB LOKALNY';
+        pill.textContent = isOnlineSupabaseConfigured() ? T('loginCloudPill') : T('localModePill');
       }
     }
     const loggedOutView = document.querySelector('#authLoggedOutView');
@@ -8514,7 +9259,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     if (isCloudLoggedIn()) {
       if (loggedOutView) loggedOutView.style.display = 'none';
       if (loggedInView) loggedInView.style.display = 'block';
-      if (titleEl) titleEl.textContent = 'TWOJE KONTO CLOUD';
+      if (titleEl) titleEl.textContent = T('accTitleCloud');
       const em = document.querySelector('#authEmailDisplay');
       if (em) em.textContent = (cloudAccountMeta && cloudAccountMeta.email) || cloudUser.email || '—';
       const pb = document.querySelector('#authProviderBadge');
@@ -8527,7 +9272,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     } else {
       if (loggedOutView) loggedOutView.style.display = 'block';
       if (loggedInView) loggedInView.style.display = 'none';
-      if (titleEl) titleEl.textContent = 'KONTO SWARMINGTON';
+      if (titleEl) titleEl.textContent = T('accTitleGuest');
     }
     if (closeBtn) {
       closeBtn.style.display = (isCloudLoggedIn() || safeGet('cavesPlayerName', '')) ? 'grid' : 'none';
@@ -8635,16 +9380,16 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             </span>
             <span class="go-time">${r.points}p</span>
           </div>`).join('')
-        : `<div style="padding:12px;text-align:center;font:9.5px 'DM Mono',monospace;color:#d9c497">Brak wpisów w Tabeli Wszech Czasów.</div>`;
-      if (srcEl) srcEl.textContent = isOnlineSupabaseConfigured() && cloudHofCache.all.length ? '☁ SUPABASE · WSZECH CZASÓW' : '💾 LOKALNIE · WSZECH CZASÓW';
+        : `<div style="padding:12px;text-align:center;font:9.5px 'DM Mono',monospace;color:#d9c497">${T('goEmptyHof')}</div>`;
+      if (srcEl) srcEl.textContent = isOnlineSupabaseConfigured() && cloudHofCache.all.length ? T('goSrcCloudHof') : T('goSrcLocalHof');
       if (subEl) subEl.textContent = '🥇=9p · 🥈=3p · 🥉=1p';
       return;
     }
 
-    // Today's leaderboard: cloud best-per-player today + local today's runs (for guest/offline) + classic rivals if sparse
+    // Today's leaderboard: real cloud best-per-player today + local player today's run (NO fake rivals!)
     const todayPrefix = new Date().toISOString().slice(0, 10);
     const myUid = cloudUser ? cloudUser.id : null;
-    const myNameUpper = (safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK').toUpperCase();
+    const myNameUpper = (safeGet('cavesPlayerName', T('defaultMiner')) || T('defaultMiner')).toUpperCase();
     const entries = [];
     let hasCloudMe = false;
     for (const cr of cloudTodayBoard) {
@@ -8675,15 +9420,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       }
       if (bestLocal) entries.push(bestLocal);
     }
-    if (entries.length < 6) {
-      for (const rv of CLASSIC_RIVALS) {
-        entries.push({ name: rv.name, hat: rv.hat, timeSec: rv.timeSec, meters: rv.meters, mine: false });
-      }
-    }
     entries.sort((a, b) => b.timeSec - a.timeSec);
     const top = entries.slice(0, 10);
 
-    listEl.innerHTML = top.map((r, i) => {
+    listEl.innerHTML = top.length ? top.map((r, i) => {
       const cup = i === 0 ? 'gold' : i === 1 ? 'silver' : 'bronze';
       return `<div class="go-row ${r.mine ? 'mine' : ''}">
         <span>${svgTrophy(cup, 14)}</span>
@@ -8692,9 +9432,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         <span class="go-name">${escapeHTML(r.name)}${r.mine ? ' ★' : ''}</span>
         <span class="go-time">${fmtRunTime(r.timeSec)}</span>
       </div>`;
-    }).join('');
-    if (srcEl) srcEl.textContent = cloudTodayBoard.length > 0 ? `☁ SUPABASE LIVE · ${todayPrefix}` : `💾 LOKALNIE · ${todayPrefix}`;
-    if (subEl) subEl.textContent = `Top ${top.length} wyników dzisiaj`;
+    }).join('') : `<div style="padding:12px;text-align:center;font:9.5px 'DM Mono',monospace;color:#d9c497">${T('goEmptyToday')}</div>`;
+    if (srcEl) srcEl.textContent = cloudTodayBoard.length > 0 ? T('goSrcCloudToday', { d: todayPrefix }) : T('goSrcLocalToday', { d: todayPrefix });
+    if (subEl) subEl.textContent = T('goSubToday', { n: top.length });
   }
 
   async function refreshCloudLeaderboards() {
@@ -8957,13 +9697,13 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     document.querySelector('#menuContent').innerHTML = `
       <div class="chat-wrap">
         <div class="chat-head">
-          <div class="chat-title">${svgChatBubble(16)}<span>CZAT PUBLICZNY</span></div>
+          <div class="chat-title">${svgChatBubble(16)}<span>${T('chatTitle')}</span></div>
           <div class="chat-rooms">
-            <button class="chat-room-btn ${currentChatRoom === 'ogolny' ? 'active' : ''}" data-croom="ogolny">#OGÓLNY</button>
-            <button class="chat-room-btn ${currentChatRoom === 'turniej' ? 'active' : ''}" data-croom="turniej">#TURNIEJ</button>
+            <button class="chat-room-btn ${currentChatRoom === 'ogolny' ? 'active' : ''}" data-croom="ogolny">${T('chatRoomGeneral')}</button>
+            <button class="chat-room-btn ${currentChatRoom === 'turniej' ? 'active' : ''}" data-croom="turniej">${T('chatRoomTourney')}</button>
           </div>
-          <div class="chat-status" title="${isGlobal ? 'Połączono z globalnym serwerem Supabase Realtime' : 'Tryb lokalny między kartami'}">
-            <span class="dot"></span><span>${isGlobal ? (isCloudLoggedIn() ? 'GLOBAL CLOUD' : 'GLOBAL (ODCZYT)') : 'LIVE'} · ${activePlayers}</span>
+          <div class="chat-status">
+            <span class="dot"></span><span>${isGlobal ? (isCloudLoggedIn() ? T('chatGlobalOnline') : T('chatGlobalRead')) : T('chatLocal')} · ${activePlayers}</span>
           </div>
         </div>
         <div class="recessed menu-scroll chat-feed" id="chatFeed">
@@ -8974,22 +9714,22 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
               <div>${svgMinerHead(m.hat || 'miner', 24)}</div>
               <div>
                 <div class="chat-meta">
-                  <span class="chat-author">${escapeHTML(m.author || 'GÓRNIK')}</span>
+                  <span class="chat-author">${escapeHTML(m.author || T('defaultMiner'))}</span>
                   ${cupTag}
                   <span class="chat-time">${fmtChatClock(m.ts)}</span>
                 </div>
                 <div class="chat-text">${escapeHTML(m.text)}</div>
               </div>
             </div>`;
-          }).join('') : `<div class="chat-msg sys">Brak wiadomości w pokoju #${escapeHTML(currentChatRoom.toUpperCase())}. Napisz pierwszą wiadomość!</div>`}
-          ${(isGlobal && !isCloudLoggedIn()) ? `<div class="chat-msg sys" style="cursor:pointer;color:#ffe47a" id="chatLoginHint">🔑 Zaloguj się (Email, Google, Apple lub Outlook), aby pisać na globalnym czacie! Kliknij tutaj.</div>` : ''}
+          }).join('') : `<div class="chat-msg sys">${T('chatEmpty', { room: escapeHTML(currentChatRoom.toUpperCase()) })}</div>`}
+          ${(isGlobal && !isCloudLoggedIn()) ? `<div class="chat-msg sys" style="cursor:pointer;color:#ffe47a" id="chatLoginHint">${T('chatLoginHint')}</div>` : ''}
         </div>
         <div class="chat-emotes">
-          ${['GG!', '🔥', '🏆', '💎', '😎', 'POWODZENIA!'].map(em => `<button class="chat-emote-btn" data-emote="${escapeHTML(em)}">${escapeHTML(em)}</button>`).join('')}
+          ${(currentLang === 'en' ? ['GG!', '🔥', '🏆', '💎', '😎', 'GOOD LUCK!'] : ['GG!', '🔥', '🏆', '💎', '😎', 'POWODZENIA!']).map(em => `<button class="chat-emote-btn" data-emote="${escapeHTML(em)}">${escapeHTML(em)}</button>`).join('')}
         </div>
         <form class="chat-form" id="chatForm">
-          <input class="chat-input" id="chatInput" maxlength="140" autocomplete="off" placeholder="${isCloudLoggedIn() ? `Napisz globalnie jako ${escapeHTML(myName)}...` : `Napisz jako ${escapeHTML(myName)} (lokalnie)...`}">
-          <button class="chat-send-btn" type="submit" id="chatSendBtn">WYŚLIJ</button>
+          <input class="chat-input" id="chatInput" maxlength="140" autocomplete="off" placeholder="${isCloudLoggedIn() ? T('chatPlaceholderCloud', { name: escapeHTML(myName) }) : T('chatPlaceholderLocal', { name: escapeHTML(myName) })}">
+          <button class="chat-send-btn" type="submit" id="chatSendBtn">${T('chatSend')}</button>
         </form>
       </div>`;
 
@@ -9084,7 +9824,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     document.querySelector('#authTabLogin').classList.toggle('active', currentAuthMode === 'login');
     document.querySelector('#authTabSignup').classList.toggle('active', currentAuthMode === 'signup');
     document.querySelector('#authNickWrap').style.display = currentAuthMode === 'signup' ? 'block' : 'none';
-    document.querySelector('#authSubmitBtn').textContent = currentAuthMode === 'signup' ? 'UTWÓRZ KONTO (CLOUD)' : 'ZALOGUJ SIĘ (CLOUD)';
+    document.querySelector('#authSubmitBtn').textContent = currentAuthMode === 'signup' ? T('accSubmitSignup') : T('accSubmitLogin');
     document.querySelector('#authPassInput').setAttribute('autocomplete', currentAuthMode === 'signup' ? 'new-password' : 'current-password');
     document.querySelector('#accountError').textContent = '';
     document.querySelector('#accountSuccess').textContent = '';
@@ -9328,7 +10068,13 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     keys[e.code] = false;
   });
 
+  // Bind live PL / EN language toggles
+  document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+    btn.onclick = () => setLanguage(btn.dataset.langBtn);
+  });
+
   // Boot UI & loop
+  applyLanguageUI();
   renderLibrarySidebar();
   updateTelemetryUI();
   requestAnimationFrame(draw);
