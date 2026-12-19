@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Swarmington — RogersBrother Gaming Company</title>
+<title>Swarmington — Rogers Brothers Gaming Company</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap');
@@ -91,7 +91,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;cursor:crosshair;backg
 .menu-top-logo{margin-bottom:2px;text-align:center}
 .menu-columns{width:100%;display:grid;grid-template-columns:1fr 224px;gap:16px;align-items:end}
 .menu-left-wrap{display:flex;flex-direction:column}
-.menu-tabs{display:flex;gap:0;padding-left:0;margin-bottom:-2px;position:relative;z-index:3}
+.menu-tabs{display:flex;gap:0;padding-left:0;margin-bottom:-2px;position:relative;z-index:3;align-items:flex-end}
 .menu-tab{width:58px;height:44px;background:#60472a;border:2px solid #1e140a;border-bottom:2px solid #1e140a;box-shadow:inset 2px 2px 0 #8a6b42,inset -2px 0 0 #42301b;display:grid;place-items:center;cursor:pointer;padding:0;margin-right:-2px;position:relative}
 .menu-tab:hover{filter:brightness(1.08)}
 .menu-tab.active{background:#735634;border-bottom-color:#735634;box-shadow:inset 2px 2px 0 #a38050,inset -2px 0 0 #4d3820;height:48px;margin-top:-4px;z-index:4}
@@ -312,8 +312,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 .lang-btn{border:0;background:transparent;color:#e6d0a6;font:7px 'Press Start 2P',monospace;padding:4px 6px;cursor:pointer;line-height:1;letter-spacing:.3px;display:inline-flex;align-items:center;gap:3px}
 .lang-btn:hover{color:#fff7dc}
 .lang-btn.active{background:#f25a0c;color:#fff;box-shadow:inset 1px 1px 0 #ff963f,inset -1px -1px 0 #ad3403}
-.menu-top-logo{position:relative}
-.menu-lang-corner{position:absolute;top:0;right:4px;z-index:5}
+.menu-lang-tabs{margin-left:auto;margin-bottom:6px;flex-shrink:0}
 .modal-lang-row{display:flex;justify-content:center;margin:2px 0 6px}
 
 @media(max-width:780px){
@@ -326,7 +325,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 }
 @media(max-width:600px){
   .app{padding:8px}
-  .menu-tab{width:50px;height:40px}
+  .menu-tabs{flex-wrap:wrap;gap:2px 0}
+  .menu-tab{width:46px;height:40px}
+  .menu-lang-tabs{margin-left:6px;margin-bottom:4px}
   .hat-grid{grid-template-columns:repeat(2,1fr)}
   .upg-row{grid-template-columns:80px 1fr}
 }
@@ -335,7 +336,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 <body>
 <main class="app">
   <header class="head">
-    <div class="logo">SWARMINGTON <small>ROGERSBROTHER GAMING COMPANY · DEV EDYTOR</small></div>
+    <div class="logo">SWARMINGTON <small>ROGERS BROTHERS GAMING COMPANY · DEV EDYTOR</small></div>
     <div class="actions">
       <div class="lang-switch" data-lang-switch title="Language / Język">
         <button type="button" class="lang-btn" data-lang-btn="pl">PL</button>
@@ -399,11 +400,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     <canvas id="menuBgCanvas" width="800" height="480"></canvas>
     <div class="menu-stage">
       <div class="menu-top-logo">
-        <div class="rb-banner-wrap"><span class="rb-banner">RogersBrother Gaming Company</span></div>
-        <div class="lang-switch menu-lang-corner" data-lang-switch title="Language / Język">
-          <button type="button" class="lang-btn" data-lang-btn="pl">PL</button>
-          <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
-        </div>
+        <div class="rb-banner-wrap"><span class="rb-banner">Rogers Brothers Gaming Company</span></div>
       </div>
       <div class="menu-columns">
         <div class="menu-left-wrap">
@@ -414,6 +411,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
             <button class="menu-tab" data-tab="treasure" title="Skarby i Monety"></button>
             <button class="menu-tab" data-tab="records" title="Osiągnięcia"></button>
             <button class="menu-tab" data-tab="chat" title="Czat Publiczny Graczy"></button>
+            <div class="lang-switch menu-lang-tabs" data-lang-switch title="Language / Język">
+              <button type="button" class="lang-btn" data-lang-btn="pl">PL</button>
+              <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+            </div>
           </nav>
           <div class="wood-panel menu-board-shell">
             <section class="menu-board" id="menuContent"></section>
@@ -439,7 +440,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           </button>
         </aside>
       </div>
-      <div class="menu-footer"><span id="menuBrandFoot">ROGERSBROTHER GAMING COMPANY</span><span id="menuEditionFoot">SWARMINGTON · DEV EDITION · 80 STRUKTUR</span></div>
+      <div class="menu-footer"><span id="menuBrandFoot">ROGERS BROTHERS GAMING COMPANY</span><span id="menuEditionFoot">SWARMINGTON · DEV EDITION · 80 STRUKTUR</span></div>
     </div>
   </div>
   <button class="player-menu-pill" id="playerMenuPill">⌂ MENU</button>
@@ -744,7 +745,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       sortBronze: 'BRĄZOWY PUCHAREK (3. MIEJSCE)',
       sortPts: '= {n} PKT',
       sortNoteFormula: '<b>Wzór:</b> PKT = (Złote × 9) + (Srebrne × 3) + (Brązowe × 1). Przy remisie decyduje większa liczba Złotych, następnie Srebrnych, potem Brązowych pucharków.',
-      sortNoteEarn: '<b>Jak zdobywać:</b> Osiągnij 1., 2. lub 3. najlepszy czas w bieżącym Turnieju.',
+      sortNoteEarn: '<b>Jak zdobywać:</b> Każdego dnia wszyscy gracze biegną tę samą Mapę Dnia. O północy (00:00) TOP 3 dnia otrzymuje pucharki: #1 Złoty (9 PKT), #2 Srebrny (3 PKT), #3 Brązowy (1 PKT)!',
       sortNextRival: '<b>Następny rywal:</b> {name} (#{idx}) — brakuje <b>{pts} PKT</b>!',
       sortTopOne: '<b>Jesteś na 1. miejscu WSZECH CZASÓW!</b>',
       specialTag: '★ SPECJALNY',
@@ -789,9 +790,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       goStatCoins: 'MONETY',
       goStatPlace: 'POZYCJA',
       goDiscovered: 'Odkryte struktury:',
-      goCupGold: '🥇 1. MIEJSCE! ZŁOTY PUCHAREK (+9 PKT)',
-      goCupSilver: '🥈 2. MIEJSCE! SREBRNY PUCHAREK (+3 PKT)',
-      goCupBronze: '🥉 3. MIEJSCE! BRĄZOWY PUCHAREK (+1 PKT)',
+      goCupGold: '🥇 AKTUALNIE 1. MIEJSCE DZIŚ! ZŁOTY PUCHAREK O 00:00 (+9 PKT)',
+      goCupSilver: '🥈 AKTUALNIE 2. MIEJSCE DZIŚ! SREBRNY PUCHAREK O 00:00 (+3 PKT)',
+      goCupBronze: '🥉 AKTUALNIE 3. MIEJSCE DZIŚ! BRĄZOWY PUCHAREK O 00:00 (+1 PKT)',
       goRetry: '↻ PONÓW',
       goMenu: '⌂ MENU',
       goEditor: '✎ EDYTOR POZIOMÓW',
@@ -914,7 +915,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       sortBronze: 'BRONZE TROPHY (3RD PLACE)',
       sortPts: '= {n} PTS',
       sortNoteFormula: '<b>Formula:</b> PTS = (Gold × 9) + (Silver × 3) + (Bronze × 1). Ties are broken by Gold, then Silver, then Bronze count.',
-      sortNoteEarn: '<b>How to earn:</b> Finish 1st, 2nd, or 3rd in the current Tournament season.',
+      sortNoteEarn: '<b>How to earn:</b> Every day all players run the same Daily Map. At midnight (00:00 CET), the daily TOP 3 win trophies: #1 Gold (9 PTS), #2 Silver (3 PTS), #3 Bronze (1 PT)!',
       sortNextRival: '<b>Next rival:</b> {name} (#{idx}) — <b>{pts} PTS</b> behind!',
       sortTopOne: '<b>You are #1 ALL-TIME!</b>',
       specialTag: '★ SPECIAL',
@@ -959,9 +960,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       goStatCoins: 'COINS',
       goStatPlace: 'RANK',
       goDiscovered: 'Structures discovered:',
-      goCupGold: '🥇 1ST PLACE! GOLD TROPHY (+9 PTS)',
-      goCupSilver: '🥈 2ND PLACE! SILVER TROPHY (+3 PTS)',
-      goCupBronze: '🥉 3RD PLACE! BRONZE TROPHY (+1 PT)',
+      goCupGold: '🥇 CURRENTLY 1ST TODAY! GOLD TROPHY AT MIDNIGHT (+9 PTS)',
+      goCupSilver: '🥈 CURRENTLY 2ND TODAY! SILVER TROPHY AT MIDNIGHT (+3 PTS)',
+      goCupBronze: '🥉 CURRENTLY 3RD TODAY! BRONZE TROPHY AT MIDNIGHT (+1 PT)',
       goRetry: '↻ RETRY',
       goMenu: '⌂ MENU',
       goEditor: '✎ LEVEL EDITOR',
@@ -1242,6 +1243,41 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     return ((t ^ (r * 2654435761)) >>> 0) || 1337;
   }
 
+  // Deterministic shared Daily Map key & seed (Europe/Warsaw calendar day -> identical for EVERY player all day!)
+  function getTourneyDayKey(date = new Date()) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Warsaw',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(date);
+      const y = parts.find(p => p.type === 'year')?.value;
+      const m = parts.find(p => p.type === 'month')?.value;
+      const d = parts.find(p => p.type === 'day')?.value;
+      if (y && m && d) return `${y}-${m}-${d}`;
+    } catch (_) {}
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getDailySeed(dayKey = getTourneyDayKey()) {
+    const str = 'SWARMINGTON_DAILY_V1::' + String(dayKey);
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x7feb352d) >>> 0;
+    h ^= h >>> 15;
+    h = Math.imul(h, 0x846ca68b) >>> 0;
+    h ^= h >>> 16;
+    return (h >>> 0) || 1337;
+  }
+
   // =========================================================================
   // SYMBOL & TILE DEFINITIONS
   // =========================================================================
@@ -1299,6 +1335,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     return true;
   }
 
+  const ENEMY_BLOCK_KINDS = new Set(['ground', 'stone', 'wall', 'ceiling', 'bridge', 'crumble', 'moving', 'movingH', 'spike', 'ceilSpike', 'lava']);
+  const ENEMY_SUPPORT_KINDS = new Set(['ground', 'stone', 'bridge', 'wall']);
+
   function computePatrolBounds(tileMap, col, y, width) {
     let left = col;
     let right = col;
@@ -1307,8 +1346,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       if (c < 2) break;
       const floorBelow = tileMap.get(c + ',' + (y + 1));
       const blocker = tileMap.get(c + ',' + y);
-      if (!floorBelow || !STATIC_SOLID_SUPPORT.has(floorBelow)) break;
-      if (blocker && (HARD_BLOCK_KINDS.has(blocker) || blocker === 'spike' || blocker === 'lava')) break;
+      if (!floorBelow || !ENEMY_SUPPORT_KINDS.has(floorBelow)) break;
+      if (blocker && ENEMY_BLOCK_KINDS.has(blocker)) break;
       left = c;
     }
     for (let step = 1; step <= 2; step++) {
@@ -1316,8 +1355,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       if (c >= width - 2) break;
       const floorBelow = tileMap.get(c + ',' + (y + 1));
       const blocker = tileMap.get(c + ',' + y);
-      if (!floorBelow || !STATIC_SOLID_SUPPORT.has(floorBelow)) break;
-      if (blocker && (HARD_BLOCK_KINDS.has(blocker) || blocker === 'spike' || blocker === 'lava')) break;
+      if (!floorBelow || !ENEMY_SUPPORT_KINDS.has(floorBelow)) break;
+      if (blocker && ENEMY_BLOCK_KINDS.has(blocker)) break;
       right = c;
     }
     return { left, right };
@@ -3690,11 +3729,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     constructor(builtinLib, customLib = []) {
       this.builtinLib = builtinLib;
       this.customLib = customLib;
-      this.reset(makeRunSeed());
+      this.dailyMode = false;
+      this.reset(getDailySeed());
     }
 
     getAllStructures() {
-      return this.builtinLib.concat(this.customLib);
+      return this.dailyMode ? this.builtinLib : this.builtinLib.concat(this.customLib);
     }
 
     getValidStructures() {
@@ -4145,6 +4185,42 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         const midX = Math.floor(prefab.width / 2);
         const midY = Math.max(2, Math.min(9, prefab.entry.y + dy - 1));
         add({ x: midX, y: midY, kind: 'torch', phase: 0 });
+      }
+
+      // Layer B anti-clip: rebuild final occupancy map AFTER all dy shifts, slots & dynamic hazards,
+      // then recompute tight safe patrol bounds (or drop any enemy trapped inside geometry)!
+      const finalMap = new Map();
+      for (const t of placed) {
+        const k = t.x + ',' + t.y;
+        const prev = finalMap.get(k);
+        if (!prev || ENEMY_BLOCK_KINDS.has(t.kind) || ENEMY_SUPPORT_KINDS.has(t.kind)) {
+          if (t.kind !== 'enemy' && t.kind !== 'torch' && t.kind !== 'coin' && t.kind !== 'bonus') {
+            finalMap.set(k, t.kind);
+          }
+        }
+      }
+      for (let i = placed.length - 1; i >= 0; i--) {
+        const t = placed[i];
+        if (t.kind !== 'enemy') continue;
+        const here = finalMap.get(t.x + ',' + t.y);
+        const below = finalMap.get(t.x + ',' + (t.y + 1));
+        if (here && ENEMY_BLOCK_KINDS.has(here)) {
+          placed.splice(i, 1);
+          continue;
+        }
+        if (!below || !ENEMY_SUPPORT_KINDS.has(below)) {
+          // Allow stationary fallback only if resting on crumble; otherwise remove floating skeleton
+          if (below === 'crumble') {
+            t.patrolLeft = t.x;
+            t.patrolRight = t.x;
+          } else {
+            placed.splice(i, 1);
+          }
+          continue;
+        }
+        const pb = computePatrolBounds(finalMap, t.x, t.y, prefab.width);
+        t.patrolLeft = pb.left;
+        t.patrolRight = pb.right;
       }
 
       const entryY = Math.max(MIN_CONN_Y, Math.min(MAX_CONN_Y, prefab.entry.y + dy));
@@ -5041,7 +5117,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   }
 
   function appendNextChunks() {
-    const chunks = generator.nextChunk(runTime);
+    // Deterministic progression clock derived solely from worldColOffset -> identical map for every player on the same day!
+    const genTimeSec = Math.round((worldColOffset / 4.8) * 10) / 10;
+    const chunks = generator.nextChunk(genTimeSec);
     for (const ch of chunks) {
       const baseSegX = nextX;
       const meta = {
@@ -5322,8 +5400,11 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const pmPill = document.querySelector('#playerMenuPill');
     if (pmPill) pmPill.classList.add('visible');
 
-    // Use forced preview seed if supplied, otherwise fresh procedural seed
-    const chosenSeed = typeof forcedSeed === 'number' && Number.isFinite(forcedSeed) ? forcedSeed : makeRunSeed();
+    // Shared Daily Map by default (identical for every player on every run of the day!).
+    // Pass forcedSeed / forcedStartStruct only for DEV editor map tests or preview rerolls.
+    const isDaily = !(typeof forcedSeed === 'number' && Number.isFinite(forcedSeed)) && !forcedStartStruct;
+    const chosenSeed = isDaily ? getDailySeed(getTourneyDayKey()) : (forcedStartStruct ? makeRunSeed() : forcedSeed);
+    generator.dailyMode = isDaily;
     generator.reset(chosenSeed);
     if (forcedStartStruct) {
       generator.forcedFirstStructure = forcedStartStruct;
@@ -5377,9 +5458,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     }
 
     let awardedCup = null;
+    let pendingCup = null;
     if (finalTimeSec >= 5 && place >= 1 && place <= 3) {
-      awardedCup = place === 1 ? 'gold' : place === 2 ? 'silver' : 'bronze';
-      awardPlayerTrophy(awardedCup, currentYear);
+      // Trophies are awarded at end of day (00:00 Europe/Warsaw) by Supabase settle_daily_trophies(), NOT immediately!
+      pendingCup = place === 1 ? 'gold' : place === 2 ? 'silver' : 'bronze';
     }
 
     runs.push({
@@ -5388,9 +5470,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       timeSec: finalTimeSec,
       coins: runCoins,
       place,
-      awardedCup,
+      pendingCup,
       uniqueStructures: generator.discovered.size,
       date: new Date().toISOString(),
+      dayKey: getTourneyDayKey(),
       season: currentYear
     });
     safeSet('cavesRuns', JSON.stringify(runs.slice(-300)));
@@ -5446,7 +5529,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     document.querySelector('#play').textContent = T('edTestLevel');
     document.querySelector('#mode').textContent = won ? (currentLang === 'en' ? 'EXPEDITION COMPLETE!' : 'WYPRAWA UKOŃCZONA!') : T('goKicker');
     document.querySelector('#hint').textContent = currentLang === 'en' ? `SURVIVED ${Math.floor(runTime)} S · ${runCoins} COINS` : `PRZETRWAŁEŚ ${Math.floor(runTime)} S · ${runCoins} MONET`;
-    renderRunResultHTML(place, awardedCup, isCloudLoggedIn() ? `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#9ef2e4">${T('goSaving')}</div>` : '');
+    renderRunResultHTML(place, pendingCup, isCloudLoggedIn() ? `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#9ef2e4">${T('goSaving')}</div>` : '');
     gameOverBoardTab = 'today';
     renderGameOverBoard('today', lastRunSummaryForGo);
     document.querySelector('#gameOver').style.display = 'grid';
@@ -5456,11 +5539,12 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     if (isCloudLoggedIn() && typeof submitRunToCloud === 'function') {
       submitRunToCloud(runPayload).then(res => {
         if (res && res.ok) {
-          renderRunResultHTML(res.place, res.awarded_cup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#8cff9e">${T('goSaved')}</div>`);
+          const shownCup = res.pending_cup || res.awarded_cup || null;
+          renderRunResultHTML(res.place, shownCup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#8cff9e">${T('goSaved')}</div>`);
           if (typeof fetchTodayCloudLeaderboard === 'function') fetchTodayCloudLeaderboard();
           renderGameOverBoard(gameOverBoardTab, lastRunSummaryForGo);
         } else if (res && res.error) {
-          renderRunResultHTML(place, awardedCup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#ffab94">⚠ Cloud: ${escapeHTML(res.error)}</div>`);
+          renderRunResultHTML(place, pendingCup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#ffab94">⚠ Cloud: ${escapeHTML(res.error)}</div>`);
         }
       });
     }
@@ -5543,13 +5627,45 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       if (t.kind === 'enemy') {
         t.patrolLeft -= scrollTiles;
         t.patrolRight -= scrollTiles;
-        // Gentle patrolling skeleton within safe bounds
+        // Layer C anti-clip: live collision + floor-edge check so skeletons NEVER walk into blocks or off ledges!
         const minX = t.patrolLeft;
         const maxX = t.patrolRight;
         if (maxX > minX + 0.05) {
-          t.x += (t.dir * t.speed * dt) / S;
-          if (t.x <= minX) { t.x = minX; t.dir = 1; }
-          if (t.x >= maxX) { t.x = maxX; t.dir = -1; }
+          const stepDx = (t.dir * t.speed * dt) / S;
+          let nextEx = t.x + stepDx;
+          let reversed = false;
+          if (nextEx <= minX) { nextEx = minX; reversed = true; }
+          else if (nextEx >= maxX) { nextEx = maxX; reversed = true; }
+
+          const rowY = Math.round(t.y);
+          const bodyLeft = nextEx + 0.12;
+          const bodyRight = nextEx + 0.88;
+          const footCheckX = t.dir > 0 ? nextEx + 0.82 : nextEx + 0.18;
+          let hasFloorAhead = false;
+          let hitBlocker = false;
+
+          for (const o of tiles) {
+            if (o === t || o.collected) continue;
+            const oy = Math.round(o.y);
+            if (oy === rowY && ENEMY_BLOCK_KINDS.has(o.kind)) {
+              if (o.kind === 'crumble' && o.crumbleState === 'fallen') continue;
+              if (bodyRight > o.x + 0.02 && bodyLeft < o.x + 0.98) {
+                hitBlocker = true;
+                nextEx = t.dir > 0 ? Math.max(minX, o.x - 0.88) : Math.min(maxX, o.x + 0.98 - 0.12);
+                reversed = true;
+              }
+            } else if (oy === rowY + 1 && ENEMY_SUPPORT_KINDS.has(o.kind)) {
+              if (footCheckX >= o.x && footCheckX <= o.x + 1.0) {
+                hasFloorAhead = true;
+              }
+            }
+          }
+          if (!hitBlocker && !hasFloorAhead) {
+            nextEx = t.x;
+            reversed = true;
+          }
+          t.x = Math.max(minX, Math.min(maxX, nextEx));
+          if (reversed) t.dir = -t.dir;
         }
       }
       if (t.kind === 'crumble') {
@@ -7779,7 +7895,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       drawBadge(jetpackCooldown <= 0 ? 'JET [SHIFT]' : `JET ${Math.ceil(jetpackCooldown)}s`, jetpackCooldown <= 0 ? '#a84408' : '#3a2f24', '#fff2cc');
     }
 
-    // Top-center: Bold stylized "RogersBrother Gaming Company" arcade banner
+    // Top-center: Bold stylized "Rogers Brothers Gaming Company" arcade banner
     c.save();
     c.translate(425, 25);
     c.transform(1, 0, -0.18, 1, 0, 0);
@@ -7789,14 +7905,14 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     c.shadowBlur = 7;
     c.lineWidth = 5;
     c.strokeStyle = '#0e0c0a';
-    c.strokeText('ROGERSBROTHER GAMING COMPANY', 0, 0);
+    c.strokeText('ROGERS BROTHERS GAMING COMPANY', 0, 0);
     const lg = c.createLinearGradient(0, -14, 0, 3);
     lg.addColorStop(0, '#ffffff');
     lg.addColorStop(0.5, '#d5dee8');
     lg.addColorStop(0.55, '#8996a6');
     lg.addColorStop(1, '#f4f8fc');
     c.fillStyle = lg;
-    c.fillText('ROGERSBROTHER GAMING COMPANY', 0, 0);
+    c.fillText('ROGERS BROTHERS GAMING COMPANY', 0, 0);
     c.restore();
 
     // Top-right: Clickable pixel sound icon
@@ -8260,7 +8376,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         ctx.restore();
       }
 
-      // Authentic Caves Online in-game top HUD + RogersBrother Gaming Company banner!
+      // Authentic Caves Online in-game top HUD + Rogers Brothers Gaming Company banner!
       drawInGameHUD(ctx);
     }
 
@@ -8273,8 +8389,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   // =========================================================================
   // 180-SECOND ROUTE PREVIEW MODAL (Visual Proof of Stitching & Diversity!)
   // =========================================================================
-  function openRoutePreview() {
-    const seedVal = makeRunSeed();
+  function openRoutePreview(forcedSeed) {
+    const seedVal = (typeof forcedSeed === 'number' && Number.isFinite(forcedSeed)) ? forcedSeed : getDailySeed();
     lastPreviewSeed = seedVal;
     const sim = window.CaveSystem.simulateRun(180, seedVal);
     document.querySelector('#routeStats').innerHTML =
@@ -8504,8 +8620,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       `<span>600s: <b>${r600.structureCount} str, ${r600.uniqueUsed}/${r600.totalLibrary} unik, ${r600.epicCount} epik, ${r600.legendaryCount} leg, ${r600.extremeCount} wsze, err=${r600.seamMismatches + r600.windowRepeats + r600.hardViolations + r600.extremeViolations}</b></span>`;
   }
 
-  document.querySelector('#routePreviewBtn').onclick = openRoutePreview;
-  document.querySelector('#routeReroll').onclick = openRoutePreview;
+  document.querySelector('#routePreviewBtn').onclick = () => openRoutePreview();
+  document.querySelector('#routeReroll').onclick = () => openRoutePreview(makeRunSeed());
   document.querySelector('#routeStressBtn').onclick = runStressTest;
   document.querySelector('#routePlaySeed').onclick = () => {
     startRun(lastPreviewSeed || makeRunSeed());
@@ -8622,6 +8738,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   if (safeGet('swarmingtonCleanBoardV3', '') !== '1') {
     safeSet('cavesRuns', '[]');
     safeSet('swarmingtonCleanBoardV3', '1');
+  }
+  if (safeGet('swarmingtonTrophyResetV4', '') !== '1') {
+    safeSet('swarmingtonTrophies', '{}');
+    safeSet('swarmingtonTrophyResetV4', '1');
   }
 
   function getCupPoints(g, s, b) {
@@ -8748,14 +8868,31 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   }
 
   function getTourneyRemaining() {
-    const now = new Date();
-    const end = new Date(now);
-    end.setHours(24, 0, 0, 0);
-    const diff = Math.max(0, Math.floor((end - now) / 1000));
-    const h = String(Math.floor(diff / 3600)).padStart(2, '0');
-    const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
-    const s = String(diff % 60).padStart(2, '0');
-    return `${h}:${m}:${s}`;
+    try {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Warsaw',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+      const hh = Number(parts.find(p => p.type === 'hour')?.value || 0) % 24;
+      const mm = Number(parts.find(p => p.type === 'minute')?.value || 0);
+      const ss = Number(parts.find(p => p.type === 'second')?.value || 0);
+      const elapsedSec = hh * 3600 + mm * 60 + ss;
+      const diff = Math.max(0, 86400 - elapsedSec);
+      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const s = String(diff % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    } catch (_) {
+      const now = new Date();
+      const end = new Date(now);
+      end.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, Math.floor((end - now) / 1000));
+      return `${String(Math.floor(diff / 3600)).padStart(2, '0')}:${String(Math.floor((diff % 3600) / 60)).padStart(2, '0')}:${String(diff % 60).padStart(2, '0')}`;
+    }
   }
 
   function refreshProfileCard() {
@@ -8893,6 +9030,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         <div class="tourney-box">
           <div class="tourney-lbl">${T('tourneyEndsIn')}</div>
           <div class="tourney-time" id="tourneyClock">${getTourneyRemaining()}</div>
+          <div style="font:6px 'Press Start 2P',monospace;color:#ffe494;margin:1px 0 3px;opacity:.92">${currentLang === 'en' ? 'DAILY MAP' : 'MAPA DNIA'}: ${getTourneyDayKey()}</div>
           <div class="tourney-btns">
             ${DEV_MODE ? `<button class="sq-orange" id="rankToEditor" title="${T('edStop')}">
               <svg width="16" height="18" viewBox="0 0 8 9" shape-rendering="crispEdges"><polygon points="7,0 1,4.5 7,9 7,6.5 4,4.5 7,2.5" fill="#fff"/></svg>
@@ -9325,29 +9463,19 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   async function fetchTodayCloudLeaderboard() {
     if (!sbClient) return;
     try {
-      const todayIso = new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z';
       const { data, error } = await sbClient
-        .from('runs')
-        .select('user_id, time_sec, meters, created_at, profiles(nickname, equipped_hat)')
-        .gte('created_at', todayIso)
+        .from('tournament_leaderboard')
+        .select('*')
         .order('time_sec', { ascending: false })
-        .limit(60);
+        .limit(20);
       if (!error && Array.isArray(data)) {
-        const bestByUser = new Map();
-        for (const r of data) {
-          const uid = r.user_id;
-          const prev = bestByUser.get(uid);
-          if (!prev || Number(r.time_sec) > Number(prev.time_sec)) {
-            bestByUser.set(uid, {
-              user_id: uid,
-              nickname: ((r.profiles && r.profiles.nickname) || 'GÓRNIK').toUpperCase(),
-              equipped_hat: (r.profiles && r.profiles.equipped_hat) || 'miner',
-              time_sec: Number(r.time_sec) || 0,
-              meters: Number(r.meters) || 0
-            });
-          }
-        }
-        cloudTodayBoard = [...bestByUser.values()].sort((a, b) => b.time_sec - a.time_sec);
+        cloudTodayBoard = data.map(r => ({
+          user_id: r.user_id,
+          nickname: (r.nickname || 'GÓRNIK').toUpperCase(),
+          equipped_hat: r.equipped_hat || 'miner',
+          time_sec: Number(r.time_sec) || 0,
+          meters: Number(r.meters) || 0
+        }));
         if (gameOver && typeof renderGameOverBoard === 'function') {
           renderGameOverBoard(gameOverBoardTab, lastRunSummaryForGo);
         }
@@ -9439,10 +9567,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
 
   async function refreshCloudLeaderboards() {
     if (!sbClient) return;
-    const curYear = new Date().getFullYear();
     try {
+      try { await sbClient.rpc('settle_daily_trophies'); } catch (_) {}
       const [tRes, hAllRes, h25Res, h26Res] = await Promise.all([
-        sbClient.from('tournament_leaderboard').select('*').eq('season', curYear).order('time_sec', { ascending: false }).limit(20),
+        sbClient.from('tournament_leaderboard').select('*').order('time_sec', { ascending: false }).limit(20),
         sbClient.from('hall_of_fame_all').select('*').limit(30),
         sbClient.from('hall_of_fame_by_season').select('*').eq('season', 2025).limit(30),
         sbClient.from('hall_of_fame_by_season').select('*').eq('season', 2026).limit(30)
@@ -9472,7 +9600,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         }
       }
       refreshCloudLeaderboards();
-      return { ok: true, place: data.place, awarded_cup: data.awarded_cup };
+      return { ok: true, place: data.place, awarded_cup: data.awarded_cup, pending_cup: data.pending_cup };
     } catch (e) {
       return { ok: false, error: e.message || 'Błąd sieci.' };
     }
@@ -9515,7 +9643,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   // =========================================================================
   const CHAT_STORAGE_KEY = 'swarmingtonPublicChatV1';
   const CHAT_SEED_MESSAGES = [
-    { id: 'seed1', room: 'ogolny',   author: 'ROGERSBROTHER', hat: 'crown', cups: 0, ts: Date.now() - 1000 * 60 * 5, text: 'Witajcie na globalnym czacie Swarmington! Zaloguj się przez Email, Google, Apple lub Outlook, aby pisać na żywo.' }
+    { id: 'seed1', room: 'ogolny',   author: 'ROGERS BROTHERS', hat: 'crown', cups: 0, ts: Date.now() - 1000 * 60 * 5, text: 'Witajcie na globalnym czacie Swarmington! Zaloguj się przez Email, Google, Apple lub Outlook, aby pisać na żywo.' }
   ];
 
   let currentActiveTab = 'rank';
@@ -9773,9 +9901,16 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   document.querySelectorAll('.menu-tab[data-tab]').forEach(b => {
     b.onclick = () => showTab(b.dataset.tab);
   });
+  let lastTourneyDayKey = getTourneyDayKey();
   setInterval(() => {
     const clk = document.querySelector('#tourneyClock');
     if (clk) clk.textContent = getTourneyRemaining();
+    const curKey = getTourneyDayKey();
+    if (curKey !== lastTourneyDayKey) {
+      lastTourneyDayKey = curKey;
+      refreshCloudLeaderboards();
+      if (isCloudLoggedIn()) syncMyCloudAccount();
+    }
   }, 1000);
 
   showTab('rank');
