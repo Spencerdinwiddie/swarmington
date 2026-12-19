@@ -805,6 +805,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       goSubToday: 'Top {n} wyników dzisiaj',
       goSaving: '☁ Zapisywanie wyniku w Supabase...',
       goSaved: '☁ Wynik zapisany w globalnym rankingu ✓',
+      goNewRecord: '🔥 NOWY REKORD DNIA! Poprzedni wynik został zastąpiony.',
       accTitleGuest: 'KONTO SWARMINGTON',
       accTitleCloud: 'TWOJE KONTO W CHMURZE',
       accTabLogin: 'ZALOGUJ SIĘ',
@@ -975,6 +976,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       goSubToday: 'Top {n} runs today',
       goSaving: '☁ Saving run to Supabase...',
       goSaved: '☁ Saved to global leaderboard ✓',
+      goNewRecord: '🔥 NEW DAILY RECORD! Previous record replaced.',
       accTitleGuest: 'SWARMINGTON ACCOUNT',
       accTitleCloud: 'YOUR CLOUD ACCOUNT',
       accTabLogin: 'SIGN IN',
@@ -5447,36 +5449,54 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const runs = Array.isArray(runsRaw) ? runsRaw : [];
     const playerName = safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK';
 
-    // Determine tournament placement against real players (no fake rivals!)
+    const todayKey = getTourneyDayKey();
+    const pKey = playerName.trim().toUpperCase();
+    // Prune old days & keep STRICTLY 1 best record per player for today (replace previous record on new PB!)
+    const todayRuns = runs.filter(r => r && (r.dayKey === todayKey || (typeof r.date === 'string' && r.date.startsWith(todayKey))));
+    let prevBest = null;
+    for (const r of todayRuns) {
+      if (((r.name || '').trim().toUpperCase()) === pKey) {
+        const ts = typeof r.timeSec === 'number' ? r.timeSec : (r.meters || 0) / 3.4;
+        if (!prevBest || ts > prevBest.timeSec) prevBest = { ...r, timeSec: ts };
+      }
+    }
+    const isNewDailyRecord = !prevBest || finalTimeSec > prevBest.timeSec;
+    const bestTodaySec = isNewDailyRecord ? finalTimeSec : prevBest.timeSec;
+
+    // Determine tournament placement against real players using bestTodaySec (no fake rivals!)
     const existingBoardTimes = (Array.isArray(cloudTourneyBoard) ? cloudTourneyBoard.filter(r => !cloudUser || r.user_id !== cloudUser.id).map(r => Number(r.time_sec) || 0) : [])
-      .concat(runs.filter(r => r && r.season === currentYear).map(r => (typeof r.timeSec === 'number' ? r.timeSec : (r.meters || 0) / 3.4)))
+      .concat(todayRuns.filter(r => ((r.name || '').trim().toUpperCase()) !== pKey).map(r => (typeof r.timeSec === 'number' ? r.timeSec : (r.meters || 0) / 3.4)))
       .sort((a, b) => b - a);
     let place = 1;
     for (const bt of existingBoardTimes) {
-      if (finalTimeSec <= bt) place++;
+      if (bestTodaySec <= bt) place++;
       else break;
     }
 
-    let awardedCup = null;
     let pendingCup = null;
-    if (finalTimeSec >= 5 && place >= 1 && place <= 3) {
+    if (bestTodaySec >= 5 && place >= 1 && place <= 3) {
       // Trophies are awarded at end of day (00:00 Europe/Warsaw) by Supabase settle_daily_trophies(), NOT immediately!
       pendingCup = place === 1 ? 'gold' : place === 2 ? 'silver' : 'bronze';
     }
 
-    runs.push({
-      name: playerName,
-      meters,
-      timeSec: finalTimeSec,
-      coins: runCoins,
-      place,
-      pendingCup,
-      uniqueStructures: generator.discovered.size,
-      date: new Date().toISOString(),
-      dayKey: getTourneyDayKey(),
-      season: currentYear
-    });
-    safeSet('cavesRuns', JSON.stringify(runs.slice(-300)));
+    const prunedRuns = todayRuns.filter(r => ((r.name || '').trim().toUpperCase()) !== pKey);
+    if (isNewDailyRecord) {
+      prunedRuns.push({
+        name: playerName,
+        meters,
+        timeSec: finalTimeSec,
+        coins: runCoins,
+        place,
+        pendingCup,
+        uniqueStructures: generator.discovered.size,
+        date: new Date().toISOString(),
+        dayKey: todayKey,
+        season: currentYear
+      });
+    } else {
+      prunedRuns.push(prevBest);
+    }
+    safeSet('cavesRuns', JSON.stringify(prunedRuns));
     safeSet('cavesRecord', Math.max(Number(safeGet('cavesRecord', 0)) || 0, meters));
     const savedBank = (Number(safeGet('cavesBank', 0)) || 0) + runCoins;
     safeSet('cavesBank', savedBank);
@@ -5492,8 +5512,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       p_diamonds: runDiamonds,
       p_unique_structures: generator.discovered.size
     };
-    const renderRunResultHTML = (pl, cup, cloudNote = '') => {
-      const cupCls = cup === 'silver' ? 'silver' : cup === 'bronze' ? 'bronze' : '';
+    const renderRunResultHTML = (pl, cup, cloudNote = '', isNewRec = false) => {
+      const recBanner = isNewRec
+        ? `<div style="margin:4px 0;padding:4px 7px;background:#1f4d28;border:1px solid #53c965;color:#a8ffba;font:9px 'DM Mono',monospace">${T('goNewRecord')}</div>`
+        : '';
       const cb = cup === 'gold'
         ? `<div class="go-cup-banner">${T('goCupGold')}</div>`
         : cup === 'silver'
@@ -5509,7 +5531,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           `<div class="go-stat"><label>${T('goStatPlace')}</label><strong>#${pl}</strong></div>` +
         `</div>` +
         `<div style="font:9.5px 'DM Mono',monospace;color:#f0dfb8;margin-bottom:3px">${T('goDiscovered')} <b>${generator.discovered.size} / ${generator.getAllStructures().length}</b></div>` +
-        cb + cloudNote;
+        recBanner + cb + cloudNote;
     };
 
     // Freeze EXACT death frame on the map where the player fell (NO resetting to random editor tiles!)
@@ -5529,7 +5551,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     document.querySelector('#play').textContent = T('edTestLevel');
     document.querySelector('#mode').textContent = won ? (currentLang === 'en' ? 'EXPEDITION COMPLETE!' : 'WYPRAWA UKOŃCZONA!') : T('goKicker');
     document.querySelector('#hint').textContent = currentLang === 'en' ? `SURVIVED ${Math.floor(runTime)} S · ${runCoins} COINS` : `PRZETRWAŁEŚ ${Math.floor(runTime)} S · ${runCoins} MONET`;
-    renderRunResultHTML(place, pendingCup, isCloudLoggedIn() ? `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#9ef2e4">${T('goSaving')}</div>` : '');
+    renderRunResultHTML(place, pendingCup, isCloudLoggedIn() ? `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#9ef2e4">${T('goSaving')}</div>` : '', !isCloudLoggedIn() && isNewDailyRecord);
     gameOverBoardTab = 'today';
     renderGameOverBoard('today', lastRunSummaryForGo);
     document.querySelector('#gameOver').style.display = 'grid';
@@ -5540,11 +5562,11 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       submitRunToCloud(runPayload).then(res => {
         if (res && res.ok) {
           const shownCup = res.pending_cup || res.awarded_cup || null;
-          renderRunResultHTML(res.place, shownCup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#8cff9e">${T('goSaved')}</div>`);
+          renderRunResultHTML(res.place, shownCup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#8cff9e">${T('goSaved')}</div>`, Boolean(res.is_new_record));
           if (typeof fetchTodayCloudLeaderboard === 'function') fetchTodayCloudLeaderboard();
           renderGameOverBoard(gameOverBoardTab, lastRunSummaryForGo);
         } else if (res && res.error) {
-          renderRunResultHTML(place, pendingCup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#ffab94">⚠ Cloud: ${escapeHTML(res.error)}</div>`);
+          renderRunResultHTML(place, pendingCup, `<div style="margin:3px 0;font:9px 'DM Mono',monospace;color:#ffab94">⚠ Cloud: ${escapeHTML(res.error)}</div>`, false);
         }
       });
     }
@@ -9001,15 +9023,26 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
           mine: Boolean(myUid && r.user_id === myUid)
         }))
       : [];
-    const localRuns = (isCloudLoggedIn() && cloudEntries.some(e => e.mine))
-      ? []
-      : all.filter(r => r && r.season === year).map(r => ({
-          name: (r.name || 'GÓRNIK').toUpperCase(),
-          meters: r.meters || 0,
-          hat: equippedHatId,
-          timeSec: typeof r.timeSec === 'number' ? r.timeSec : (r.meters || 0) / 3.4,
-          mine: true
-        }));
+    const todayKey = getTourneyDayKey();
+    const localBestByName = new Map();
+    if (!(isCloudLoggedIn() && cloudEntries.some(e => e.mine))) {
+      for (const r of all) {
+        if (!r || !(r.dayKey === todayKey || (typeof r.date === 'string' && r.date.startsWith(todayKey)))) continue;
+        const nm = (r.name || 'GÓRNIK').trim().toUpperCase();
+        const ts = typeof r.timeSec === 'number' ? r.timeSec : (r.meters || 0) / 3.4;
+        const prev = localBestByName.get(nm);
+        if (!prev || ts > prev.timeSec) {
+          localBestByName.set(nm, {
+            name: nm,
+            meters: r.meters || 0,
+            hat: equippedHatId,
+            timeSec: ts,
+            mine: true
+          });
+        }
+      }
+    }
+    const localRuns = [...localBestByName.values()];
     const board = cloudEntries.concat(localRuns).sort((a, b) => b.timeSec - a.timeSec).slice(0, 14);
 
     document.querySelector('#menuContent').innerHTML = `
@@ -9600,7 +9633,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         }
       }
       refreshCloudLeaderboards();
-      return { ok: true, place: data.place, awarded_cup: data.awarded_cup, pending_cup: data.pending_cup };
+      return { ok: true, place: data.place, awarded_cup: data.awarded_cup, pending_cup: data.pending_cup, is_new_record: Boolean(data.is_new_record), best_today_time: data.best_today_time };
     } catch (e) {
       return { ok: false, error: e.message || 'Błąd sieci.' };
     }
