@@ -5860,7 +5860,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     const rightHeld = keys.ArrowRight || keys.KeyD;
     const leftHeld = keys.ArrowLeft || keys.KeyA;
     const inputDir = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0);
-    const walkSpd = runSpeed * 1.52 + 48;
+    // Calmer base speed (~19% slower) + dampened tempo scaling (1.08x of extra tempo instead of 1.52x)
+    // Keeps screen-relative control steady (+70..+85 px/s ahead of camera) while clearing all 3-4 tile gaps.
+    const walkSpd = BASE_SPEED * 1.52 + Math.max(0, runSpeed - BASE_SPEED) * 1.08;
     if (inputDir !== 0) p.facing = inputDir;
     p.isMoving = inputDir !== 0;
     const worldVx = inputDir * walkSpd;
