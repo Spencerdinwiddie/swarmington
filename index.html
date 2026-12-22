@@ -5481,6 +5481,276 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   }
 
   // =========================================================================
+  // GHOST REPLAY SYSTEM (TOP 3 Daily Ghosts — 10 Hz Recorder + Interpolated 60 FPS Playback)
+  // =========================================================================
+  const GHOST_FORMAT_VERSION = 1;
+  const GHOST_SAMPLE_MS = 100;
+  const GHOST_MAX_SAMPLES = 4500;
+  const GHOST_MAX_BYTES = 220000;
+  const GHOST_FLAG_RIGHT = 1;
+  const GHOST_FLAG_GROUND = 2;
+  const GHOST_FLAG_MOVING = 4;
+  const GHOST_FLAG_JUMP = 8;
+  const GHOST_FLAG_SLIDE = 16;
+
+  function validateGhostReplay(raw, expectedDayKey, expectedSeed) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.v !== GHOST_FORMAT_VERSION) return null;
+    if (typeof raw.d !== 'string' || raw.d !== expectedDayKey) return null;
+    if (typeof raw.s !== 'number' || !Number.isFinite(raw.s) || raw.s !== expectedSeed) return null;
+    if (!Array.isArray(raw.f) || raw.f.length < 2 || raw.f.length > GHOST_MAX_SAMPLES) return null;
+    const hat = (typeof raw.h === 'string' && raw.h.length > 0 && raw.h.length <= 32) ? raw.h : 'miner';
+    const frames = [];
+    let prevT = -1;
+    for (let i = 0; i < raw.f.length; i++) {
+      const fr = raw.f[i];
+      if (!Array.isArray(fr) || fr.length < 4) return null;
+      const t = fr[0], wx = fr[1], y = fr[2], fl = fr[3];
+      if (!Number.isFinite(t) || !Number.isFinite(wx) || !Number.isFinite(y) || !Number.isFinite(fl)) return null;
+      if (t < 0 || t < prevT || wx < -500 || wx > 1000000 || y < -400 || y > 1200) return null;
+      prevT = t;
+      frames.push([t, wx, y, fl | 0]);
+    }
+    if (frames.length < 2) return null;
+    return { v: GHOST_FORMAT_VERSION, d: raw.d, s: raw.s, h: hat, f: frames };
+  }
+
+  const GhostRecorder = {
+    active: false,
+    dayKey: '',
+    seed: 0,
+    hatId: 'miner',
+    lastSampleMs: -1,
+    frames: [],
+    start(dayKey, seed, hatId) {
+      this.active = true;
+      this.dayKey = String(dayKey || '');
+      this.seed = Number(seed) || 0;
+      this.hatId = (typeof hatId === 'string' && hatId) ? hatId : 'miner';
+      this.lastSampleMs = -1;
+      this.frames = [];
+    },
+    _pack(tMs, worldX, y, player) {
+      const flags =
+        (((player.facing || 1) >= 0) ? GHOST_FLAG_RIGHT : 0) |
+        (player.on ? GHOST_FLAG_GROUND : 0) |
+        (player.isMoving ? GHOST_FLAG_MOVING : 0) |
+        ((!player.on && (player.vy || 0) < 0) ? GHOST_FLAG_JUMP : 0) |
+        (player.isSliding ? GHOST_FLAG_SLIDE : 0);
+      return [
+        Math.max(0, Math.round(tMs)),
+        Math.round(worldX * 10) / 10,
+        Math.round(y * 10) / 10,
+        flags
+      ];
+    },
+    record(runTimeSec, worldDist, player, force = false) {
+      if (!this.active || !player) return;
+      if (this.frames.length >= GHOST_MAX_SAMPLES) return;
+      const tMs = runTimeSec * 1000;
+      if (!force && this.lastSampleMs >= 0 && (tMs - this.lastSampleMs) < GHOST_SAMPLE_MS) return;
+      const sample = this._pack(tMs, worldDist + player.x, player.y, player);
+      if (this.frames.length > 0 && sample[0] < this.frames[this.frames.length - 1][0]) return;
+      if (this.frames.length > 0 && sample[0] === this.frames[this.frames.length - 1][0]) {
+        this.frames[this.frames.length - 1] = sample;
+      } else {
+        this.frames.push(sample);
+      }
+      this.lastSampleMs = sample[0];
+    },
+    stop(runTimeSec, worldDist, player) {
+      if (!this.active) return null;
+      if (player && Number.isFinite(runTimeSec) && Number.isFinite(worldDist)) {
+        this.record(runTimeSec, worldDist, player, true);
+      }
+      this.active = false;
+      if (this.frames.length < 2) {
+        this.frames = [];
+        return null;
+      }
+      const payload = {
+        v: GHOST_FORMAT_VERSION,
+        d: this.dayKey,
+        s: this.seed,
+        h: this.hatId,
+        f: this.frames
+      };
+      try {
+        const encoded = JSON.stringify(payload);
+        if (encoded.length > GHOST_MAX_BYTES) {
+          this.frames = [];
+          return null;
+        }
+      } catch (_) {
+        this.frames = [];
+        return null;
+      }
+      this.frames = [];
+      return payload;
+    },
+    cancel() {
+      this.active = false;
+      this.lastSampleMs = -1;
+      this.frames = [];
+    }
+  };
+
+  const GhostManager = {
+    cachedDayKey: '',
+    cachedSeed: 0,
+    loadedOnce: false,
+    loading: false,
+    activeRunDaily: false,
+    ghosts: [],
+    _clear() {
+      this.ghosts = [];
+      this.loadedOnce = false;
+    },
+    async loadTop3Replays(force = false) {
+      if (!sbClient || this.loading) return this.ghosts;
+      const dayKey = getTourneyDayKey();
+      const seed = getDailySeed(dayKey);
+      if (this.cachedDayKey !== dayKey || this.cachedSeed !== seed) {
+        this._clear();
+        this.cachedDayKey = dayKey;
+        this.cachedSeed = seed;
+      }
+      if (this.loadedOnce && !force) return this.ghosts;
+      this.loading = true;
+      try {
+        const { data, error } = await sbClient
+          .from('runs')
+          .select('user_id, time_sec, hat_id, replay_data, created_at, profiles(nickname, equipped_hat)')
+          .eq('run_date', dayKey)
+          .order('time_sec', { ascending: false })
+          .order('created_at', { ascending: true })
+          .limit(3);
+        if (error || !Array.isArray(data)) return this.ghosts;
+        const nextGhosts = [];
+        for (let i = 0; i < data.length; i++) {
+          const row = data[i];
+          if (!row || !row.replay_data) continue;
+          const valid = validateGhostReplay(row.replay_data, dayKey, seed);
+          if (!valid) continue;
+          const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+          const nick = ((prof && prof.nickname) || 'GÓRNIK').toString().toUpperCase().slice(0, 16);
+          const hat = valid.h || row.hat_id || (prof && prof.equipped_hat) || 'miner';
+          nextGhosts.push({
+            rank: i + 1,
+            userId: row.user_id || '',
+            nickname: nick,
+            scoreSec: Number(row.time_sec) || 0,
+            hatId: hat,
+            replay: valid,
+            cursor: 0,
+            runPhase: 0,
+            finished: false,
+            pose: null
+          });
+        }
+        // Only apply if day/seed hasn't rolled over while awaiting network
+        if (this.cachedDayKey === dayKey && this.cachedSeed === seed) {
+          this.ghosts = nextGhosts;
+          this.loadedOnce = true;
+        }
+      } catch (_) {
+        // Network failure: keep valid cache for today only, never crash gameplay
+      } finally {
+        this.loading = false;
+      }
+      return this.ghosts;
+    },
+    startPlayback(isDaily, dayKey, seed) {
+      this.activeRunDaily = Boolean(isDaily);
+      if (!isDaily) {
+        this.ghosts.forEach(g => { g.finished = true; g.pose = null; });
+        return;
+      }
+      if (this.cachedDayKey !== dayKey || this.cachedSeed !== seed) {
+        this._clear();
+        this.cachedDayKey = dayKey;
+        this.cachedSeed = seed;
+        this.loadTop3Replays(true);
+        return;
+      }
+      for (const g of this.ghosts) {
+        g.cursor = 0;
+        g.runPhase = 0;
+        g.finished = false;
+        g.pose = null;
+      }
+      if (!this.loadedOnce) this.loadTop3Replays(false);
+    },
+    stopPlayback() {
+      this.activeRunDaily = false;
+      for (const g of this.ghosts) {
+        g.pose = null;
+      }
+    },
+    update(runTimeSec, dt) {
+      if (!this.activeRunDaily || !this.ghosts.length) return;
+      const dayKey = getTourneyDayKey();
+      const seed = getDailySeed(dayKey);
+      if (this.cachedDayKey !== dayKey || this.cachedSeed !== seed) {
+        this._clear();
+        return;
+      }
+      const tMs = runTimeSec * 1000;
+      for (const g of this.ghosts) {
+        if (g.finished) continue;
+        const frames = g.replay && g.replay.f;
+        if (!frames || frames.length < 2) { g.finished = true; g.pose = null; continue; }
+        const last = frames[frames.length - 1];
+        if (tMs > last[0]) {
+          g.finished = true;
+          g.pose = null;
+          continue;
+        }
+        let idx = g.cursor;
+        if (idx >= frames.length - 1) idx = frames.length - 2;
+        if (tMs < frames[idx][0]) idx = 0;
+        while (idx < frames.length - 2 && frames[idx + 1][0] < tMs) idx++;
+        g.cursor = idx;
+        const a = frames[idx];
+        const b = frames[idx + 1];
+        const span = b[0] - a[0];
+        const alpha = span > 0 ? Math.max(0, Math.min(1, (tMs - a[0]) / span)) : 0;
+        const worldX = a[1] + (b[1] - a[1]) * alpha;
+        const y = a[2] + (b[2] - a[2]) * alpha;
+        const fl = a[3] | 0;
+        const facing = (fl & GHOST_FLAG_RIGHT) ? 1 : -1;
+        const onGround = Boolean(fl & GHOST_FLAG_GROUND);
+        const isMoving = Boolean(fl & GHOST_FLAG_MOVING);
+        if (onGround && isMoving) g.runPhase += dt * 14;
+        else if (onGround) g.runPhase = 0;
+        g.pose = { worldX, y, facing, onGround, isMoving };
+      }
+    },
+    draw(c, worldDist) {
+      if (!this.activeRunDaily || !this.ghosts.length) return;
+      // Draw reverse rank order (TOP 3 -> TOP 2 -> TOP 1), always behind real player
+      for (let i = this.ghosts.length - 1; i >= 0; i--) {
+        const g = this.ghosts[i];
+        if (g.finished || !g.pose) continue;
+        const sx = g.pose.worldX - worldDist;
+        if (sx < -90 || sx > 890) continue;
+        drawMinerPixel(
+          c,
+          sx,
+          g.pose.y,
+          g.hatId,
+          g.runPhase,
+          g.pose.onGround,
+          g.nickname,
+          g.pose.facing,
+          g.pose.isMoving,
+          { rank: g.rank, nickname: g.nickname, scoreSec: g.scoreSec }
+        );
+      }
+    }
+  };
+
+  // =========================================================================
   // RUN LIFECYCLE
   // =========================================================================
   function startRun(forcedSeed, forcedStartStruct = null) {
@@ -5522,7 +5792,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     // Shared Daily Map by default (identical for every player on every run of the day!).
     // Pass forcedSeed / forcedStartStruct only for DEV editor map tests or preview rerolls.
     const isDaily = !(typeof forcedSeed === 'number' && Number.isFinite(forcedSeed)) && !forcedStartStruct;
-    const chosenSeed = isDaily ? getDailySeed(getTourneyDayKey()) : (forcedStartStruct ? makeRunSeed() : forcedSeed);
+    const runDayKey = getTourneyDayKey();
+    const chosenSeed = isDaily ? getDailySeed(runDayKey) : (forcedStartStruct ? makeRunSeed() : forcedSeed);
     generator.dailyMode = isDaily;
     generator.reset(chosenSeed);
     if (forcedStartStruct) {
@@ -5544,6 +5815,15 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     // Position player comfortably forward on entry floor (manual L/R movement, no auto-walk!)
     const startFloorY = forcedStartStruct ? forcedStartStruct.entry.y : 10;
     p = { x: 260, y: startFloorY * S, vx: 0, vy: 0, on: true, runPhase: 0, facing: 1, squash: 0, isMoving: false };
+
+    // Start lightweight TOP 3 Ghost recording & playback (daily runs only!)
+    if (isDaily) {
+      GhostRecorder.start(runDayKey, chosenSeed, equippedHatId);
+      GhostRecorder.record(0, 0, p, true);
+    } else {
+      GhostRecorder.cancel();
+    }
+    GhostManager.startPlayback(isDaily, runDayKey, chosenSeed);
 
     // Pre-generate generous buffer ahead
     while (nextX * S < 1800) appendNextChunks();
@@ -5621,13 +5901,17 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     safeSet('cavesDiamonds', savedDias);
     refreshProfileCard();
 
-    // Server-validated cloud run submission (anti-cheat RPC + automatic trophy award)
+    const recordedReplay = GhostRecorder.stop(runTime, runDistance, p);
+    GhostManager.stopPlayback();
+
+    // Server-validated cloud run submission (anti-cheat RPC + automatic trophy award + TOP 3 replay retention)
     const runPayload = {
       p_time_sec: finalTimeSec,
       p_meters: meters,
       p_coins: runCoins,
       p_diamonds: runDiamonds,
-      p_unique_structures: generator.discovered.size
+      p_unique_structures: generator.discovered.size,
+      p_replay_data: (recordedReplay && place <= 3 && isNewDailyRecord) ? recordedReplay : null
     };
     const renderRunResultHTML = (pl, cup, cloudNote = '', isNewRec = false) => {
       const recBanner = isNewRec
@@ -5692,6 +5976,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
   function exitToEditor() {
     play = false;
     gameOver = false;
+    GhostRecorder.cancel();
+    GhostManager.stopPlayback();
     tiles = loadInitialEditorLevel();
     activeSegments = [];
     activeSegMeta = null;
@@ -6163,6 +6449,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       finishRun(false);
       return;
     }
+
+    // Record compact movement sample (~10 Hz) and advance TOP 3 ghosts (zero collision/physics impact!)
+    GhostRecorder.record(runTime, runDistance, p);
+    GhostManager.update(runTime, dt);
 
     const phaseLabel = runTime < 180 ? `F${generator.getPhaseInfo(runTime).index} · ` : 'DEEP · ';
     const activeName = activeSegMeta ? activeSegMeta.name : 'Start';
@@ -7197,13 +7487,69 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     }
   }
 
-  function drawMinerPixel(c, px, py, hatId, runPhaseVal, onGround, nameLabel, facing = 1, isMoving = false) {
+  function drawMinerPixel(c, px, py, hatId, runPhaseVal, onGround, nameLabel, facing = 1, isMoving = false, ghostOpts = null) {
     const h = getHatDef(hatId);
+    const isGhost = !!ghostOpts;
+    const useBootsTint = !isGhost && equippedUpgrades.has('boots');
+    const useShield = !isGhost && hasShield;
+    const ghostColor = !isGhost ? '#ffe94f' : ghostOpts.rank === 1 ? '#ffd942' : ghostOpts.rank === 2 ? '#e2eef8' : '#f0a173';
+    const ghostGlow = !isGhost ? null : ghostOpts.rank === 1 ? 'rgba(255, 217, 66, 0.24)' : ghostOpts.rank === 2 ? 'rgba(217, 231, 245, 0.22)' : 'rgba(232, 156, 102, 0.22)';
     const stride = onGround ? (isMoving ? Math.round(Math.sin(runPhaseVal) * 3.5) : 0) : 2.5;
     const x = Math.round(px);
     const y = Math.round(py);
 
+    const drawOverheadLabel = (topY, defaultFill) => {
+      if (isGhost) {
+        c.save();
+        c.globalAlpha = 0.9;
+        c.textAlign = 'center';
+        c.lineWidth = 3;
+        c.strokeStyle = '#140c06';
+        const scoreTxt = fmtRunTime(ghostOpts.scoreSec);
+        const nickTxt = (ghostOpts.nickname || nameLabel || 'GÓRNIK').toUpperCase();
+        c.font = 'bold 7px "Press Start 2P", monospace';
+        c.strokeText(scoreTxt, x, topY);
+        c.fillStyle = '#fff8dc';
+        c.fillText(scoreTxt, x, topY);
+        c.font = 'bold 8px "Press Start 2P", monospace';
+        c.strokeText(nickTxt, x, topY - 11);
+        c.fillStyle = ghostColor;
+        c.fillText(nickTxt, x, topY - 11);
+        c.font = 'bold 7px "Press Start 2P", monospace';
+        c.strokeText(`TOP ${ghostOpts.rank}`, x, topY - 22);
+        c.fillStyle = ghostColor;
+        c.fillText(`TOP ${ghostOpts.rank}`, x, topY - 22);
+        c.restore();
+        return;
+      }
+      if (!nameLabel) return;
+      c.save();
+      c.font = 'bold 9px "Press Start 2P", monospace';
+      c.textAlign = 'center';
+      c.lineWidth = 3;
+      c.strokeStyle = '#1b1108';
+      c.strokeText(nameLabel.toUpperCase(), x, topY);
+      c.fillStyle = defaultFill;
+      c.fillText(nameLabel.toUpperCase(), x, topY);
+      if (isDeveloperPlayer(nameLabel, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null)) {
+        c.font = 'bold 6.5px "Press Start 2P", monospace';
+        c.strokeText('DEVELOPER', x, topY - 12);
+        c.fillStyle = '#78f5ff';
+        c.fillText('DEVELOPER', x, topY - 12);
+      }
+      c.restore();
+    };
+
     c.save();
+    if (isGhost) {
+      c.globalAlpha = 0.46;
+      // Soft rank-colored aura ring behind ghost so it's unmistakably distinct from real player
+      const gHalo = c.createRadialGradient(x, y - 22, 4, x, y - 22, 28);
+      gHalo.addColorStop(0, ghostGlow);
+      gHalo.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = gHalo;
+      c.beginPath(); c.arc(x, y - 22, 28, 0, Math.PI * 2); c.fill();
+    }
     // Crisp ground contact drop shadow beneath character
     if (onGround) {
       c.fillStyle = 'rgba(20, 10, 4, 0.40)';
@@ -7211,11 +7557,11 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       c.ellipse(x, y - 1, h.style === 'worrier' ? 16 : 13, 3.8, 0, 0, Math.PI * 2);
       c.fill();
     }
-    // Subtle invulnerability blink after Shield absorb
-    if (invulnTimer > 0 && Math.floor(clock * 20) % 2 === 0) c.globalAlpha = 0.48;
+    // Subtle invulnerability blink after Shield absorb (real player only)
+    if (!isGhost && invulnTimer > 0 && Math.floor(clock * 20) % 2 === 0) c.globalAlpha = 0.48;
 
-    // Squash & stretch on jump / landing
-    if (p.squash > 0.02) {
+    // Squash & stretch on jump / landing (real player only)
+    if (!isGhost && p.squash > 0.02) {
       const sy = onGround ? (1 - p.squash * 0.14) : (1 + p.squash * 0.14);
       const sx = 1 / sy;
       c.translate(x, y);
@@ -7275,10 +7621,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       c.fillStyle = '#1c0f08';
       c.fillRect(x - 11 + stride, y - 8, 10, 8);
       c.fillRect(x + 1 - stride, y - 8, 10, 8);
-      c.fillStyle = equippedUpgrades.has('boots') ? '#2fb5a2' : '#522d15';
+      c.fillStyle = useBootsTint ? '#2fb5a2' : '#522d15';
       c.fillRect(x - 9 + stride, y - 6, 6, 5);
       c.fillRect(x + 3 - stride, y - 6, 6, 5);
-      c.fillStyle = equippedUpgrades.has('boots') ? '#73f0dc' : '#734424';
+      c.fillStyle = useBootsTint ? '#73f0dc' : '#734424';
       c.fillRect(x - 8 + stride, y - 6, 4, 2);
       c.fillRect(x + 4 - stride, y - 6, 4, 2);
 
@@ -7423,7 +7769,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       c.fillRect(canX - 2, canY + 6, 2, 1);
 
       // Active Energy Shield bubble ring
-      if (hasShield) {
+      if (useShield) {
         const pulse = 29 + Math.sin(clock * 7) * 2;
         c.strokeStyle = '#78f5ff';
         c.lineWidth = 2.5;
@@ -7432,23 +7778,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       }
       c.restore();
 
-      if (nameLabel) {
-        c.save();
-        c.font = 'bold 9px "Press Start 2P", monospace';
-        c.textAlign = 'center';
-        c.lineWidth = 3;
-        c.strokeStyle = '#1b1108';
-        c.strokeText(nameLabel.toUpperCase(), x, by - 61);
-        c.fillStyle = '#ffe94f';
-        c.fillText(nameLabel.toUpperCase(), x, by - 61);
-        if (isDeveloperPlayer(nameLabel, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null)) {
-          c.font = 'bold 6.5px "Press Start 2P", monospace';
-          c.strokeText('DEVELOPER', x, by - 73);
-          c.fillStyle = '#78f5ff';
-          c.fillText('DEVELOPER', x, by - 73);
-        }
-        c.restore();
-      }
+      drawOverheadLabel(by - 61, '#ffe94f');
       return;
     }
 
@@ -7469,7 +7799,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       c.fillStyle = '#0c0d11';
       c.fillRect(x - 10 + stride, y - 8, 9, 8);
       c.fillRect(x + 1 - stride, y - 8, 9, 8);
-      c.fillStyle = equippedUpgrades.has('boots') ? '#2fb5a2' : '#e81c2b';
+      c.fillStyle = useBootsTint ? '#2fb5a2' : '#e81c2b';
       c.fillRect(x - 8 + stride, y - 6, 6, 4);
       c.fillRect(x + 2 - stride, y - 6, 6, 4);
       c.fillStyle = '#ffffff';
@@ -7535,30 +7865,14 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         c.stroke();
       }
 
-      if (hasShield) {
+      if (useShield) {
         const pulse = 27 + Math.sin(clock * 7) * 2;
         c.strokeStyle = '#78f5ff'; c.lineWidth = 2.5; c.fillStyle = 'rgba(76, 224, 255, 0.14)';
         c.beginPath(); c.arc(x, fy - 22, pulse, 0, Math.PI * 2); c.fill(); c.stroke();
       }
       c.restore();
 
-      if (nameLabel) {
-        c.save();
-        c.font = 'bold 9px "Press Start 2P", monospace';
-        c.textAlign = 'center';
-        c.lineWidth = 3;
-        c.strokeStyle = '#1b1108';
-        c.strokeText(nameLabel.toUpperCase(), x, fy - 53);
-        c.fillStyle = '#ff5462';
-        c.fillText(nameLabel.toUpperCase(), x, fy - 53);
-        if (isDeveloperPlayer(nameLabel, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null)) {
-          c.font = 'bold 6.5px "Press Start 2P", monospace';
-          c.strokeText('DEVELOPER', x, fy - 65);
-          c.fillStyle = '#78f5ff';
-          c.fillText('DEVELOPER', x, fy - 65);
-        }
-        c.restore();
-      }
+      drawOverheadLabel(fy - 53, '#ff5462');
       return;
     }
 
@@ -7633,7 +7947,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     c.fillStyle = '#1c120a';
     c.fillRect(x - 9 + stride, y - 8, 8, 8);
     c.fillRect(x + 1 - stride, y - 8, 8, 8);
-    const bootCol = equippedUpgrades.has('boots') ? '#2fb5a2'
+    const bootCol = useBootsTint ? '#2fb5a2'
       : h.style === 'guard' ? '#4a2b52'
       : h.style === 'knight' ? '#8c96a3'
       : h.style === 'cyber' ? '#00d9e8'
@@ -7903,7 +8217,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     }
 
     // Active Energy Shield bubble ring around the miner!
-    if (hasShield) {
+    if (useShield) {
       const pulse = 26 + Math.sin(clock * 7) * 2;
       c.strokeStyle = '#78f5ff';
       c.lineWidth = 2.5;
@@ -7915,24 +8229,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     }
     c.restore();
 
-    // Floating golden player name above head (+ cyan DEVELOPER rank tag when applicable)
-    if (nameLabel) {
-      c.save();
-      c.font = 'bold 9px "Press Start 2P", monospace';
-      c.textAlign = 'center';
-      c.lineWidth = 3;
-      c.strokeStyle = '#1b1108';
-      c.strokeText(nameLabel.toUpperCase(), x, y - 49);
-      c.fillStyle = '#ffe94f';
-      c.fillText(nameLabel.toUpperCase(), x, y - 49);
-      if (isDeveloperPlayer(nameLabel, (typeof cloudProfile !== 'undefined' && cloudProfile) ? cloudProfile.role : null)) {
-        c.font = 'bold 6.5px "Press Start 2P", monospace';
-        c.strokeText('DEVELOPER', x, y - 61);
-        c.fillStyle = '#78f5ff';
-        c.fillText('DEVELOPER', x, y - 61);
-      }
-      c.restore();
-    }
+    // Floating golden player name above head (+ cyan DEVELOPER rank tag when applicable) or TOP 1/2/3 ghost header
+    drawOverheadLabel(y - 49, '#ffe94f');
   }
 
   function drawInGameHUD(c) {
@@ -8396,6 +8694,8 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       }
 
       if (play || gameOver) {
+        // Draw TOP 3 daily ghosts strictly behind the real player (zero collision/physics impact)
+        if (play) GhostManager.draw(ctx, runDistance);
         const playerLabel = safeGet('cavesPlayerName', 'GÓRNIK') || 'GÓRNIK';
         drawMinerPixel(ctx, p.x, p.y, equippedHatId, p.runPhase, p.on, playerLabel, p.facing || 1, !!p.isMoving);
       }
@@ -9781,6 +10081,7 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
       if (!h25Res.error && Array.isArray(h25Res.data)) cloudHofCache['2025'] = h25Res.data;
       if (!h26Res.error && Array.isArray(h26Res.data)) cloudHofCache['2026'] = h26Res.data;
       fetchTodayCloudLeaderboard();
+      GhostManager.loadTop3Replays(false);
       refreshProfileCard();
       if (currentActiveTab === 'rank') renderRank(currentRankMode);
     } catch (_) {}
@@ -9801,6 +10102,9 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
         }
       }
       refreshCloudLeaderboards();
+      if (data.place <= 3 || Boolean(data.is_new_record)) {
+        GhostManager.loadTop3Replays(true);
+      }
       return { ok: true, place: data.place, awarded_cup: data.awarded_cup, pending_cup: data.pending_cup, is_new_record: Boolean(data.is_new_record), best_today_time: data.best_today_time };
     } catch (e) {
       return { ok: false, error: e.message || 'Błąd sieci.' };
@@ -10498,7 +10802,10 @@ body.player-mode .player-menu-pill.visible{display:inline-flex;align-items:cente
     btn.onclick = () => setLanguage(btn.dataset.langBtn);
   });
 
-  // Boot UI & loop
+  // Boot UI & loop (expose Ghost API for debugging/testing without altering gameplay)
+  if (window.CaveSystem) {
+    window.CaveSystem.ghosts = { recorder: GhostRecorder, manager: GhostManager, validate: validateGhostReplay };
+  }
   applyLanguageUI();
   renderLibrarySidebar();
   updateTelemetryUI();
